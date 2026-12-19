@@ -9,6 +9,8 @@
   - `engine/templates.py`, `engine/changesheet.py`, `engine/solver.py`, `tests/test_solver.py`; closed `H1_CAPACITY` validator loophole (`engine/validator.py`) and aligned `venue_v1.json`/`result_v2.json` with explicit human approval.
 - **SLICE 3 (Quality-Only Baseline, Causal Audit Polish, Presets, Pipeline Entrypoint & 3-Seed Benchmark)**: **DONE**
   - `engine/baseline.py`, `engine/presets.py`, `engine/pipeline.py`, causal-order polish in `engine/solver.py`, Hungarian baseline scoring in `engine/validator.py` (`is_baseline=True`), wired `tools/invoke_local.py`, and `tests/test_bench.py` + `tests/benchmark_results.json`.
+- **SLICE 4 (`F4.1` Frontend Single-Page React + TypeScript + Tailwind UI)**: **DONE**
+  - `web/` Vite + React + TypeScript + Tailwind v4 app (`src/api.ts`, `src/types.ts`, `src/utils/metrics.ts`, `src/components/HeaderBar.tsx`, `KpiBanner.tsx`, `BlockerPanel.tsx`, `HallGrid.tsx`, `TableInspector.tsx`, `SidePanel.tsx`, `src/mocks/*.json`). Supports Live AWS Mode (`VITE_API_URL`) and Fixture Mock Mode (`contract/fixtures/*.json` + preset snapshots).
 
 ## Backend Lane (`/engine`, `/tests`)
 - **Done (Slice 1, Slice 2 & Slice 3)**:
@@ -30,8 +32,10 @@
 - Pending (Slice A): `lambda/handler.py`, DynamoDB state persistence, Function URL.
 
 ## Frontend Lane (`/web`)
-- Status: Scaffolded (`web/.gitkeep`).
-- Pending (Slice 4): React UI rendering `VenueState`, `RepairResponse` (`quiet_repair` vs `full_resolve_baseline`), audit cards, usher change sheet, and Blocker Panel.
+- **Done (Slice 4 / `F4.1`)**:
+  - `web/src/api.ts`: dual-mode client supporting **Live AWS Mode** (`GET ?preset=...` and `POST /` when `VITE_API_URL` is set) and **Fixture Mock Mode** (importing `contract/fixtures/*.json` + `web/src/mocks/*.json` snapshots) when `VITE_API_URL` is empty.
+  - `web/src/components/`: `HeaderBar.tsx` (preset selector, `Inject Chaos & Run Quiet Repair`, Reset to `v1`, Live AWS Execution Badge), `KpiBanner.tsx` (before/after KPI comparison + `Locked v1` / `Full Re-Solve` / `Quiet Repair` segmented switch), `HallGrid.tsx` (2D zone-grouped hall grid across Heated Indoor, Main Hall, Near Entrance/Draughty, Reserve Flex Tables + fill meters, accessibility/VIP/flex/elder icons, and diff badges), `TableInspector.tsx`, `SidePanel.tsx` (Audit Cards, copyable Usher Change Sheet, Validator & Proof with raw vs. Hungarian-aligned breakdown), and `BlockerPanel.tsx` (L4 diagnostics + 3 override previews with re-run).
+  - Verified with `npm run lint`, `npm run build`, and Playwright headless browser checks across all 3 presets, all 3 view modes, override re-run, and frozen fixtures (`?fixture=golden` and `?fixture=blocker`) with 0 console errors/warnings.
 
 ## Shared Contract Status (`/contract`)
 - `contract/schema.json`: Frozen JSON Schema for `VenueState`, `DisruptionRequest`, and `RepairResponse`.

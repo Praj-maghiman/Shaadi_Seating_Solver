@@ -47,3 +47,15 @@
   - `python tools/gate.py`: `Contract Check: PASS` (4/4 fixtures), `Validator Isolation: PASS`, `Unit Tests: PASS` (`Ran 20 tests in 0.746s`, `OK`).
   - `python tools/invoke_local.py contract/fixtures/change_late_rsvp.json`: exit code `0`, `contract_valid=true`, `moved_guests=6` vs `aligned_moved_guests=14` (`2.33x` reduction).
   - `python tools/invoke_local.py --preset nri_ballroom_400`: exit code `0`, `contract_valid=true`, `moved_guests=12` vs `aligned_moved_guests=193` (`16.08x` reduction).
+
+
+## Session 5 — Frontend Slice 4 (`F4.1`) Single-Page React + TypeScript + Tailwind UI (2026-12-19)
+- **Status**: `PASS` (`web` build exit `0`, `0` console errors/warnings, `GATE_EXIT=0`)
+- **Summary**:
+  1. Built React + TypeScript + Tailwind v4 SPA inside `/web` (`package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/types.ts`, `src/api.ts`, `src/utils/metrics.ts`, `src/App.tsx`, and `src/components/{HeaderBar,KpiBanner,BlockerPanel,HallGrid,TableInspector,SidePanel}.tsx`).
+  2. `web/src/api.ts` supports **Live AWS Mode** (`GET ?preset=...` and `POST /` when `VITE_API_URL` is configured) and **Fixture Mock Mode** (importing `contract/fixtures/{venue_v1,change_late_rsvp,result_v2,result_blocker}.json` plus pre-exported preset bundles in `web/src/mocks/*.json`) when `VITE_API_URL` is empty.
+  3. Implemented 1080p single-screen layout: Header & Control Bar with 3 presets + Live AWS Execution Badge, Headline KPI Comparison Banner + `Locked v1` / `Full Re-Solve (Baseline Wreckage)` / `Quiet Repair (v2 — Ours)` switch, 2D Zone-Grouped Hall Grid with inline Table Inspector, 3-tab Operational Side Panel (`Who Moved & Why`, copyable `Usher Change Sheet`, `Validator & Proof`), and automatic `UNSOLVABLE` Blocker Panel with 3 override preview cards and `Apply Override & Re-Run`.
+- **Verification**:
+  - `cd web && npm run lint && npm run build`: exit code `0` (`tsc --noEmit`, `tsc -b && vite build`, `dist/` built cleanly).
+  - Playwright 1920×1080 live verification on `vite preview`: verified all 3 presets (`nri_ballroom_400`: `12` moved vs `193` aligned `16.1x`, `3` vs `43` disrupted tables; `destination_240`: `17` moved vs `119` aligned `7.0x`; `unsolvable_overload`: `UNSOLVABLE` Blocker Panel -> `allow_main_hall_elder` override -> `SOLVED` `4` moved), Table Inspector, 3 Side Panel tabs + `Copy Usher Sheet` toast, and frozen fixtures (`?fixture=golden` and `?fixture=blocker`) across all 3 views with `0` console errors and `0` warnings.
+  - `python tools/gate.py`: `PASS` (`Contract Check: PASS`, `Validator Isolation: PASS`, `Unit Tests: PASS`).
