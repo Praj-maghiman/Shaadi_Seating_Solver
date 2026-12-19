@@ -1,0 +1,57 @@
+{
+  "event_id": "EVT_SHAADI_2026_01",
+  "base_version": 1,
+  "scenario_label": "Late RSVP (+6 Kapoor Family) + Warm-Table Feud",
+  "disruptions": [
+    {
+      "type": "ADD_HOUSEHOLD",
+      "household": {
+        "household_id": "H_KAPOOR",
+        "name": "Kapoor Family",
+        "is_pinned": false,
+        "is_flex": false,
+        "units": [
+          {
+            "unit_id": "U_KAPOOR_1",
+            "is_atomic": true,
+            "guest_ids": ["G43", "G44"],
+            "seat_equiv": 2,
+            "wheelchair_count": 1,
+            "has_elder": true,
+            "assigned_table_id": null
+          },
+          {
+            "unit_id": "U_KAPOOR_2",
+            "is_atomic": false,
+            "guest_ids": ["G45", "G46", "G47", "G48"],
+            "seat_equiv": 4,
+            "wheelchair_count": 0,
+            "has_elder": true,
+            "assigned_table_id": null
+          }
+        ]
+      },
+      "guests": {
+        "G43": { "guest_id": "G43", "name": "Dada Rajendra Kapoor", "household_id": "H_KAPOOR", "is_elder": true, "is_wheelchair": true, "caregiver_id": "G44" },
+        "G44": { "guest_id": "G44", "name": "Sameer Kapoor", "household_id": "H_KAPOOR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+        "G45": { "guest_id": "G45", "name": "Alka Kapoor", "household_id": "H_KAPOOR", "is_elder": true, "is_wheelchair": false, "caregiver_id": null },
+        "G46": { "guest_id": "G46", "name": "Nehal Kapoor", "household_id": "H_KAPOOR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+        "G47": { "guest_id": "G47", "name": "Rohit Kapoor", "household_id": "H_KAPOOR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+        "G48": { "guest_id": "G48", "name": "Maya Kapoor", "household_id": "H_KAPOOR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null }
+      }
+    },
+    {
+      "type": "ADD_EXCLUSION",
+      "exclusion": {
+        "guest_a": "G15",
+        "guest_b": "G11",
+        "label": "Fresh feud between warm-table guests"
+      }
+    }
+  ],
+  "overrides": {
+    "allow_main_hall_elder": false,
+    "allow_unpin_non_elder": false,
+    "activate_flex_accessible": false
+  }
+}

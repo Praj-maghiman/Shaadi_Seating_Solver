@@ -1,0 +1,286 @@
+{
+  "event_id": "EVT_SHAADI_2026_01",
+  "version": 1,
+  "tables": [
+    {
+      "table_id": "T1",
+      "label": "Mandap Heated 1",
+      "zone": "HEATED",
+      "capacity": 10,
+      "is_accessible": true,
+      "max_wheelchairs": 1,
+      "is_flex_table": false,
+      "adjacent_ids": ["T2", "T3"]
+    },
+    {
+      "table_id": "T2",
+      "label": "Mandap Heated 2",
+      "zone": "HEATED",
+      "capacity": 10,
+      "is_accessible": true,
+      "max_wheelchairs": 1,
+      "is_flex_table": false,
+      "adjacent_ids": ["T1", "T4"]
+    },
+    {
+      "table_id": "T3",
+      "label": "Grand Hall 1",
+      "zone": "MAIN_HALL",
+      "capacity": 10,
+      "is_accessible": true,
+      "max_wheelchairs": 2,
+      "is_flex_table": false,
+      "adjacent_ids": ["T1", "T4", "T5"]
+    },
+    {
+      "table_id": "T4",
+      "label": "Grand Hall 2",
+      "zone": "MAIN_HALL",
+      "capacity": 10,
+      "is_accessible": false,
+      "max_wheelchairs": 0,
+      "is_flex_table": false,
+      "adjacent_ids": ["T2", "T3", "T6"]
+    },
+    {
+      "table_id": "T5",
+      "label": "Courtyard Breeze",
+      "zone": "ENTRANCE_DRAUGHTY",
+      "capacity": 8,
+      "is_accessible": false,
+      "max_wheelchairs": 0,
+      "is_flex_table": false,
+      "adjacent_ids": ["T3", "T6"]
+    },
+    {
+      "table_id": "T6",
+      "label": "Cousins Overflow Flex",
+      "zone": "MAIN_HALL",
+      "capacity": 8,
+      "is_accessible": false,
+      "max_wheelchairs": 0,
+      "is_flex_table": true,
+      "adjacent_ids": ["T4", "T5"]
+    }
+  ],
+  "guests": {
+    "G01": { "guest_id": "G01", "name": "Dadi Shanti Sharma", "household_id": "H_SHARMA", "is_elder": true, "is_wheelchair": true, "caregiver_id": "G02" },
+    "G02": { "guest_id": "G02", "name": "Arjun Sharma", "household_id": "H_SHARMA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G03": { "guest_id": "G03", "name": "Ramesh Sharma", "household_id": "H_SHARMA", "is_elder": true, "is_wheelchair": false, "caregiver_id": null },
+    "G04": { "guest_id": "G04", "name": "Kavita Sharma", "household_id": "H_SHARMA", "is_elder": true, "is_wheelchair": false, "caregiver_id": null },
+    "G05": { "guest_id": "G05", "name": "Priya Sharma", "household_id": "H_SHARMA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G06": { "guest_id": "G06", "name": "Dev Sharma", "household_id": "H_SHARMA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G07": { "guest_id": "G07", "name": "Suresh Verma", "household_id": "H_VERMA", "is_elder": true, "is_wheelchair": false, "caregiver_id": null },
+    "G08": { "guest_id": "G08", "name": "Meena Verma", "household_id": "H_VERMA", "is_elder": true, "is_wheelchair": false, "caregiver_id": null },
+    "G09": { "guest_id": "G09", "name": "Kabir Verma", "household_id": "H_VERMA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G10": { "guest_id": "G10", "name": "Ananya Verma", "household_id": "H_VERMA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G11": { "guest_id": "G11", "name": "Nanaji Patel", "household_id": "H_PATEL", "is_elder": true, "is_wheelchair": false, "caregiver_id": null },
+    "G12": { "guest_id": "G12", "name": "Naniji Patel", "household_id": "H_PATEL", "is_elder": true, "is_wheelchair": false, "caregiver_id": null },
+    "G13": { "guest_id": "G13", "name": "Vikram Patel", "household_id": "H_PATEL", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G14": { "guest_id": "G14", "name": "Neha Patel", "household_id": "H_PATEL", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G15": { "guest_id": "G15", "name": "Rohan Nair", "household_id": "H_NAIR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G16": { "guest_id": "G16", "name": "Sneha Nair", "household_id": "H_NAIR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G17": { "guest_id": "G17", "name": "Siddharth Nair", "household_id": "H_NAIR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G18": { "guest_id": "G18", "name": "Tara Nair", "household_id": "H_NAIR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G19": { "guest_id": "G19", "name": "Maya Nair", "household_id": "H_NAIR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G20": { "guest_id": "G20", "name": "Vikramaditya Nair", "household_id": "H_NAIR", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G21": { "guest_id": "G21", "name": "Ritvik Bose", "household_id": "H_BOSE", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G22": { "guest_id": "G22", "name": "Pooja Bose", "household_id": "H_BOSE", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G23": { "guest_id": "G23", "name": "Nikhil Bose", "household_id": "H_BOSE", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G24": { "guest_id": "G24", "name": "Ira Bose", "household_id": "H_BOSE", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G25": { "guest_id": "G25", "name": "Karan Malhotra", "household_id": "H_MALHOTRA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G26": { "guest_id": "G26", "name": "Simran Malhotra", "household_id": "H_MALHOTRA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G27": { "guest_id": "G27", "name": "Aarav Malhotra", "household_id": "H_MALHOTRA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G28": { "guest_id": "G28", "name": "Diya Malhotra", "household_id": "H_MALHOTRA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G29": { "guest_id": "G29", "name": "Aditya Rao", "household_id": "H_RAO", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G30": { "guest_id": "G30", "name": "Meera Rao", "household_id": "H_RAO", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G31": { "guest_id": "G31", "name": "Varun Rao", "household_id": "H_RAO", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G32": { "guest_id": "G32", "name": "Nisha Rao", "household_id": "H_RAO", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G33": { "guest_id": "G33", "name": "Kabir Khanna", "household_id": "H_KHANNA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G34": { "guest_id": "G34", "name": "Rhea Khanna", "household_id": "H_KHANNA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G35": { "guest_id": "G35", "name": "Ishaan Khanna", "household_id": "H_KHANNA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G36": { "guest_id": "G36", "name": "Zara Khanna", "household_id": "H_KHANNA", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G37": { "guest_id": "G37", "name": "Harsh Mehta", "household_id": "H_MEHTA_FLEX", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G38": { "guest_id": "G38", "name": "Kriti Mehta", "household_id": "H_MEHTA_FLEX", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G39": { "guest_id": "G39", "name": "Tanmay Mehta", "household_id": "H_MEHTA_FLEX", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G40": { "guest_id": "G40", "name": "Sana Mehta", "household_id": "H_MEHTA_FLEX", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G41": { "guest_id": "G41", "name": "Ayaan Mehta", "household_id": "H_MEHTA_FLEX", "is_elder": false, "is_wheelchair": false, "caregiver_id": null },
+    "G42": { "guest_id": "G42", "name": "Riya Mehta", "household_id": "H_MEHTA_FLEX", "is_elder": false, "is_wheelchair": false, "caregiver_id": null }
+  },
+  "households": [
+    {
+      "household_id": "H_SHARMA",
+      "name": "Sharma VIP Elders",
+      "is_pinned": true,
+      "is_flex": false,
+      "units": [
+        {
+          "unit_id": "U_SHARMA_1",
+          "is_atomic": true,
+          "guest_ids": ["G01", "G02"],
+          "seat_equiv": 2,
+          "wheelchair_count": 1,
+          "has_elder": true,
+          "assigned_table_id": "T1"
+        },
+        {
+          "unit_id": "U_SHARMA_2",
+          "is_atomic": false,
+          "guest_ids": ["G03", "G04", "G05", "G06"],
+          "seat_equiv": 4,
+          "wheelchair_count": 0,
+          "has_elder": true,
+          "assigned_table_id": "T1"
+        }
+      ]
+    },
+    {
+      "household_id": "H_VERMA",
+      "name": "Verma Family",
+      "is_pinned": false,
+      "is_flex": false,
+      "units": [
+        {
+          "unit_id": "U_VERMA_1",
+          "is_atomic": false,
+          "guest_ids": ["G07", "G08", "G09", "G10"],
+          "seat_equiv": 4,
+          "wheelchair_count": 0,
+          "has_elder": true,
+          "assigned_table_id": "T1"
+        }
+      ]
+    },
+    {
+      "household_id": "H_PATEL",
+      "name": "Patel VIP Elders",
+      "is_pinned": true,
+      "is_flex": false,
+      "units": [
+        {
+          "unit_id": "U_PATEL_1",
+          "is_atomic": false,
+          "guest_ids": ["G11", "G12", "G13", "G14"],
+          "seat_equiv": 4,
+          "wheelchair_count": 0,
+          "has_elder": true,
+          "assigned_table_id": "T2"
+        }
+      ]
+    },
+    {
+      "household_id": "H_NAIR",
+      "name": "Nair Family",
+      "is_pinned": false,
+      "is_flex": false,
+      "units": [
+        {
+          "unit_id": "U_NAIR_1",
+          "is_atomic": false,
+          "guest_ids": ["G15", "G16", "G17", "G18", "G19", "G20"],
+          "seat_equiv": 6,
+          "wheelchair_count": 0,
+          "has_elder": false,
+          "assigned_table_id": "T2"
+        }
+      ]
+    },
+    {
+      "household_id": "H_BOSE",
+      "name": "Bose Friends",
+      "is_pinned": false,
+      "is_flex": false,
+      "units": [
+        {
+          "unit_id": "U_BOSE_1",
+          "is_atomic": false,
+          "guest_ids": ["G21", "G22", "G23", "G24"],
+          "seat_equiv": 4,
+          "wheelchair_count": 0,
+          "has_elder": false,
+          "assigned_table_id": "T3"
+        }
+      ]
+    },
+    {
+      "household_id": "H_MALHOTRA",
+      "name": "Malhotra Family",
+      "is_pinned": false,
+      "is_flex": false,
+      "units": [
+        {
+          "unit_id": "U_MALHOTRA_1",
+          "is_atomic": false,
+          "guest_ids": ["G25", "G26", "G27", "G28"],
+          "seat_equiv": 4,
+          "wheelchair_count": 0,
+          "has_elder": false,
+          "assigned_table_id": "T4"
+        }
+      ]
+    },
+    {
+      "household_id": "H_RAO",
+      "name": "Rao College Crew",
+      "is_pinned": false,
+      "is_flex": false,
+      "units": [
+        {
+          "unit_id": "U_RAO_1",
+          "is_atomic": false,
+          "guest_ids": ["G29", "G30", "G31", "G32"],
+          "seat_equiv": 4,
+          "wheelchair_count": 0,
+          "has_elder": false,
+          "assigned_table_id": "T4"
+        }
+      ]
+    },
+    {
+      "household_id": "H_KHANNA",
+      "name": "Khanna Cousins",
+      "is_pinned": false,
+      "is_flex": false,
+      "units": [
+        {
+          "unit_id": "U_KHANNA_1",
+          "is_atomic": false,
+          "guest_ids": ["G33", "G34", "G35", "G36"],
+          "seat_equiv": 4,
+          "wheelchair_count": 0,
+          "has_elder": false,
+          "assigned_table_id": "T5"
+        }
+      ]
+    },
+    {
+      "household_id": "H_MEHTA_FLEX",
+      "name": "Mehta Youth Flex",
+      "is_pinned": false,
+      "is_flex": true,
+      "units": [
+        {
+          "unit_id": "U_MEHTA_1",
+          "is_atomic": false,
+          "guest_ids": ["G37", "G38", "G39", "G40", "G41", "G42"],
+          "seat_equiv": 6,
+          "wheelchair_count": 0,
+          "has_elder": false,
+          "assigned_table_id": "T6"
+        }
+      ]
+    }
+  ],
+  "exclusions": [
+    {
+      "guest_a": "G09",
+      "guest_b": "G29",
+      "label": "Business dispute - keep separate tables"
+    },
+    {
+      "guest_a": "G16",
+      "guest_b": "G33",
+      "label": "Former in-laws - keep separate tables"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "event_id": "EVT_SHAADI_2026_01",
+  "version": 2,
+  "status": "UNSOLVABLE",
+  "quiet_repair": {
+    "state": null,
+    "validation": {
+      "is_valid": false,
+      "hard_violations": [
+        {
+          "code": "H3",
+          "message": "Heated zone lacks 6 accessible seats and 1 wheelchair slot for late RSVP Kapoor elders under strict policy.",
+          "entity_ids": ["H_KAPOOR", "T1", "T2"]
+        }
+      ],
+      "soft_metrics": {
+        "moved_guests": 0,
+        "moved_units": 0,
+        "disrupted_households": 0,
+        "flex_seats_used": 6,
+        "elder_warm_satisfaction": 0.75
+      },
+      "summary": "Unsolvable under current H1-H6 constraints: HEATED zone heater outage on T2 leaves insufficient warm seats for elders."
+    },
+    "audit_trail": [],
+    "usher_change_sheet": [],
+    "blocker_diagnostics": {
+      "reason_summary": "Mandap Heated 2 was downgraded to MAIN_HALL while Mandap Heated 1 is full with pinned VIPs and elders, leaving 0 HEATED seats for late RSVP Kapoor elders.",
+      "blocking_constraints": [
+        {
+          "code": "H3",
+          "description": "HEATED zone requires 6 additional seats and 1 wheelchair-accessible slot for Kapoor elders.",
+          "deficit_seats": 6,
+          "deficit_wheelchair_slots": 1,
+          "affected_table_ids": ["T1", "T2"]
+        }
+      ],
+      "override_previews": [
+        {
+          "override_key": "allow_main_hall_elder",
+          "label": "Allow Elders in Main Hall",
+          "description": "Permits elder units to sit at accessible Grand Hall tables when HEATED tables are exhausted.",
+          "predicted_status": "SOLVED",
+          "estimated_moved_guests": 6,
+          "tradeoff_summary": "Seats Kapoor wheelchair elder + family at T3 (Grand Hall 1, accessible); moves 6 non-elders."
+        },
+        {
+          "override_key": "allow_unpin_non_elder",
+          "label": "Allow Unpinning Non-Elder VIPs",
+          "description": "Allows non-elder members of pinned VIP households to move from HEATED tables.",
+          "predicted_status": "UNSOLVABLE",
+          "estimated_moved_guests": 4,
+          "tradeoff_summary": "Reclaims 2 seats on T1 from Sharma non-elders, but still leaves a 4-seat HEATED deficit while T2 heater is out."
+        },
+        {
+          "override_key": "activate_flex_accessible",
+          "label": "Activate Flex Accessible Table",
+          "description": "Converts overflow flex table T6 into an accessible table with 1 wheelchair slot.",
+          "predicted_status": "UNSOLVABLE",
+          "estimated_moved_guests": 6,
+          "tradeoff_summary": "Adds wheelchair access on T6, but T6 remains MAIN_HALL so H3 still requires allow_main_hall_elder."
+        }
+      ]
+    }
+  },
+  "full_resolve_baseline": null,
+  "aws_meta": {
+    "request_id": "req-golden-blocker-0002",
+    "duration_ms": 11,
+    "dynamodb_version": 1,
+    "execution_mode": "LOCAL_SOLVER"
+  }
+}

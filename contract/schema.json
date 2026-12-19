@@ -1,0 +1,510 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://shaadi-seating-planner.local/contract/schema.json",
+  "title": "Shaadi Seating Solver Frozen Contract",
+  "description": "Frozen schema for VenueState, DisruptionRequest, and RepairResponse across Backend, AWS, and Frontend lanes.",
+  "oneOf": [
+    { "$ref": "#/$defs/VenueState" },
+    { "$ref": "#/$defs/DisruptionRequest" },
+    { "$ref": "#/$defs/RepairResponse" }
+  ],
+  "$defs": {
+    "Zone": {
+      "type": "string",
+      "enum": ["HEATED", "MAIN_HALL", "ENTRANCE_DRAUGHTY"]
+    },
+    "Table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table_id",
+        "label",
+        "zone",
+        "capacity",
+        "is_accessible",
+        "max_wheelchairs",
+        "is_flex_table",
+        "adjacent_ids"
+      ],
+      "properties": {
+        "table_id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "zone": { "$ref": "#/$defs/Zone" },
+        "capacity": { "type": "integer", "minimum": 1 },
+        "is_accessible": { "type": "boolean" },
+        "max_wheelchairs": { "type": "integer", "minimum": 0 },
+        "is_flex_table": { "type": "boolean" },
+        "adjacent_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "Guest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "guest_id",
+        "name",
+        "household_id",
+        "is_elder",
+        "is_wheelchair",
+        "caregiver_id"
+      ],
+      "properties": {
+        "guest_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "household_id": { "type": "string", "minLength": 1 },
+        "is_elder": { "type": "boolean" },
+        "is_wheelchair": { "type": "boolean" },
+        "caregiver_id": { "type": ["string", "null"] }
+      }
+    },
+    "Unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_id",
+        "is_atomic",
+        "guest_ids",
+        "seat_equiv",
+        "wheelchair_count",
+        "has_elder",
+        "assigned_table_id"
+      ],
+      "properties": {
+        "unit_id": { "type": "string", "minLength": 1 },
+        "is_atomic": { "type": "boolean" },
+        "guest_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "seat_equiv": { "type": "integer", "minimum": 1 },
+        "wheelchair_count": { "type": "integer", "minimum": 0 },
+        "has_elder": { "type": "boolean" },
+        "assigned_table_id": { "type": ["string", "null"] }
+      }
+    },
+    "Household": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["household_id", "name", "is_pinned", "is_flex", "units"],
+      "properties": {
+        "household_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "is_pinned": { "type": "boolean" },
+        "is_flex": { "type": "boolean" },
+        "units": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Unit" }
+        }
+      }
+    },
+    "Exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["guest_a", "guest_b", "label"],
+      "properties": {
+        "guest_a": { "type": "string", "minLength": 1 },
+        "guest_b": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 }
+      }
+    },
+    "VenueState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "version",
+        "tables",
+        "guests",
+        "households",
+        "exclusions"
+      ],
+      "properties": {
+        "event_id": { "type": "string", "minLength": 1 },
+        "version": { "type": "integer", "minimum": 1 },
+        "tables": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Table" }
+        },
+        "guests": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/Guest" }
+        },
+        "households": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Household" }
+        },
+        "exclusions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Exclusion" }
+        }
+      }
+    },
+    "DisruptionAddHousehold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "household", "guests"],
+      "properties": {
+        "type": { "type": "string", "enum": ["ADD_HOUSEHOLD"] },
+        "household": { "$ref": "#/$defs/Household" },
+        "guests": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/Guest" }
+        }
+      }
+    },
+    "DisruptionAddExclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "exclusion"],
+      "properties": {
+        "type": { "type": "string", "enum": ["ADD_EXCLUSION"] },
+        "exclusion": { "$ref": "#/$defs/Exclusion" }
+      }
+    },
+    "DisruptionDowngradeTableZone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "table_id", "new_zone"],
+      "properties": {
+        "type": { "type": "string", "enum": ["DOWNGRADE_TABLE_ZONE"] },
+        "table_id": { "type": "string", "minLength": 1 },
+        "new_zone": { "$ref": "#/$defs/Zone" }
+      }
+    },
+    "DisruptionCancelHousehold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "household_id"],
+      "properties": {
+        "type": { "type": "string", "enum": ["CANCEL_HOUSEHOLD"] },
+        "household_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "Disruption": {
+      "oneOf": [
+        { "$ref": "#/$defs/DisruptionAddHousehold" },
+        { "$ref": "#/$defs/DisruptionAddExclusion" },
+        { "$ref": "#/$defs/DisruptionDowngradeTableZone" },
+        { "$ref": "#/$defs/DisruptionCancelHousehold" }
+      ]
+    },
+    "Overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allow_main_hall_elder",
+        "allow_unpin_non_elder",
+        "activate_flex_accessible"
+      ],
+      "properties": {
+        "allow_main_hall_elder": { "type": "boolean" },
+        "allow_unpin_non_elder": { "type": "boolean" },
+        "activate_flex_accessible": { "type": "boolean" }
+      }
+    },
+    "DisruptionRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "base_version",
+        "scenario_label",
+        "disruptions",
+        "overrides"
+      ],
+      "properties": {
+        "event_id": { "type": "string", "minLength": 1 },
+        "base_version": { "type": "integer", "minimum": 1 },
+        "scenario_label": { "type": "string", "minLength": 1 },
+        "disruptions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Disruption" }
+        },
+        "overrides": { "$ref": "#/$defs/Overrides" }
+      }
+    },
+    "HardViolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "entity_ids"],
+      "properties": {
+        "code": { "type": "string", "enum": ["H1", "H2", "H3", "H4", "H5", "H6"] },
+        "message": { "type": "string", "minLength": 1 },
+        "entity_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "SoftMetrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "moved_guests",
+        "moved_units",
+        "disrupted_households",
+        "flex_seats_used",
+        "elder_warm_satisfaction"
+      ],
+      "properties": {
+        "moved_guests": { "type": "integer", "minimum": 0 },
+        "moved_units": { "type": "integer", "minimum": 0 },
+        "disrupted_households": { "type": "integer", "minimum": 0 },
+        "flex_seats_used": { "type": "integer", "minimum": 0 },
+        "elder_warm_satisfaction": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+      }
+    },
+    "ValidationReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["is_valid", "hard_violations", "soft_metrics", "summary"],
+      "properties": {
+        "is_valid": { "type": "boolean" },
+        "hard_violations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/HardViolation" }
+        },
+        "soft_metrics": { "$ref": "#/$defs/SoftMetrics" },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "AuditCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card_id",
+        "template_id",
+        "title",
+        "summary",
+        "reason_code",
+        "affected_unit_ids",
+        "from_table_id",
+        "to_table_id",
+        "guest_delta"
+      ],
+      "properties": {
+        "card_id": { "type": "string", "minLength": 1 },
+        "template_id": {
+          "type": "string",
+          "enum": [
+            "TPL_RELOCATE_NON_ELDER",
+            "TPL_SEAT_NEW_UNIT",
+            "TPL_SPLIT_FEUD_PAIR",
+            "TPL_ACTIVATE_FLEX",
+            "TPL_CANCEL_HOUSEHOLD"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1 },
+        "reason_code": { "type": "string", "minLength": 1 },
+        "affected_unit_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "from_table_id": { "type": ["string", "null"] },
+        "to_table_id": { "type": ["string", "null"] },
+        "guest_delta": { "type": "integer" }
+      }
+    },
+    "UsherChangeRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_id",
+        "household_name",
+        "guest_names",
+        "guest_count",
+        "seat_equiv",
+        "from_table_id",
+        "from_table_label",
+        "to_table_id",
+        "to_table_label",
+        "action",
+        "notes"
+      ],
+      "properties": {
+        "unit_id": { "type": "string", "minLength": 1 },
+        "household_name": { "type": "string", "minLength": 1 },
+        "guest_names": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "guest_count": { "type": "integer", "minimum": 1 },
+        "seat_equiv": { "type": "integer", "minimum": 1 },
+        "from_table_id": { "type": ["string", "null"] },
+        "from_table_label": { "type": ["string", "null"] },
+        "to_table_id": { "type": ["string", "null"] },
+        "to_table_label": { "type": ["string", "null"] },
+        "action": { "type": "string", "enum": ["MOVE", "SEAT_NEW", "REMOVE", "STAY"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "BlockingConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "description",
+        "deficit_seats",
+        "deficit_wheelchair_slots",
+        "affected_table_ids"
+      ],
+      "properties": {
+        "code": { "type": "string", "enum": ["H1", "H2", "H3", "H4", "H5", "H6"] },
+        "description": { "type": "string", "minLength": 1 },
+        "deficit_seats": { "type": "integer", "minimum": 0 },
+        "deficit_wheelchair_slots": { "type": "integer", "minimum": 0 },
+        "affected_table_ids": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "OverridePreview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "override_key",
+        "label",
+        "description",
+        "predicted_status",
+        "estimated_moved_guests",
+        "tradeoff_summary"
+      ],
+      "properties": {
+        "override_key": {
+          "type": "string",
+          "enum": [
+            "allow_main_hall_elder",
+            "allow_unpin_non_elder",
+            "activate_flex_accessible"
+          ]
+        },
+        "label": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "predicted_status": { "type": "string", "enum": ["SOLVED", "UNSOLVABLE"] },
+        "estimated_moved_guests": { "type": "integer", "minimum": 0 },
+        "tradeoff_summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "BlockerDiagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason_summary", "blocking_constraints", "override_previews"],
+      "properties": {
+        "reason_summary": { "type": "string", "minLength": 1 },
+        "blocking_constraints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/BlockingConstraint" }
+        },
+        "override_previews": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/OverridePreview" }
+        }
+      }
+    },
+    "QuietRepairResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "validation",
+        "audit_trail",
+        "usher_change_sheet",
+        "blocker_diagnostics"
+      ],
+      "properties": {
+        "state": {
+          "oneOf": [
+            { "$ref": "#/$defs/VenueState" },
+            { "type": "null" }
+          ]
+        },
+        "validation": { "$ref": "#/$defs/ValidationReport" },
+        "audit_trail": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AuditCard" }
+        },
+        "usher_change_sheet": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/UsherChangeRow" }
+        },
+        "blocker_diagnostics": {
+          "oneOf": [
+            { "$ref": "#/$defs/BlockerDiagnostics" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "BaselineResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "validation"],
+      "properties": {
+        "state": {
+          "oneOf": [
+            { "$ref": "#/$defs/VenueState" },
+            { "type": "null" }
+          ]
+        },
+        "validation": { "$ref": "#/$defs/ValidationReport" }
+      }
+    },
+    "AwsMeta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "duration_ms",
+        "dynamodb_version",
+        "execution_mode"
+      ],
+      "properties": {
+        "request_id": { "type": "string", "minLength": 1 },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "dynamodb_version": { "type": "integer", "minimum": 0 },
+        "execution_mode": {
+          "type": "string",
+          "enum": ["LOCAL_STUB", "LOCAL_SOLVER", "AWS_LAMBDA"]
+        }
+      }
+    },
+    "RepairResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "version",
+        "status",
+        "quiet_repair",
+        "full_resolve_baseline",
+        "aws_meta"
+      ],
+      "properties": {
+        "event_id": { "type": "string", "minLength": 1 },
+        "version": { "type": "integer", "minimum": 1 },
+        "status": { "type": "string", "enum": ["SOLVED", "UNSOLVABLE"] },
+        "quiet_repair": { "$ref": "#/$defs/QuietRepairResult" },
+        "full_resolve_baseline": {
+          "oneOf": [
+            { "$ref": "#/$defs/BaselineResult" },
+            { "type": "null" }
+          ]
+        },
+        "aws_meta": { "$ref": "#/$defs/AwsMeta" }
+      }
+    }
+  }
+}
