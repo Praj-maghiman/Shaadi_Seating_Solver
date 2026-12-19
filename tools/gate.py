@@ -25,8 +25,8 @@ def check_contract() -> bool:
 def check_validator_isolation() -> bool:
     print("=== [2/3] Validator Isolation AST Check ===", flush=True)
     if not VALIDATOR_PATH.exists():
-        print("[PASS] engine/validator.py not present yet (Slice 0) — isolation check skipped cleanly.", flush=True)
-        return True
+        print("[FAIL] engine/validator.py is missing.", flush=True)
+        return False
 
     source = VALIDATOR_PATH.read_text(encoding="utf-8")
     try:
@@ -66,10 +66,9 @@ def run_unit_tests() -> bool:
         cwd=str(REPO_ROOT),
         check=False,
     )
-    has_test_files = any((REPO_ROOT / "tests").glob("test_*.py"))
-    if proc.returncode == 5 and not has_test_files:
-        print("[PASS] No test_*.py files yet (Slice 0); unittest exit code 5 allowed until Slice 1.", flush=True)
-        return True
+    if proc.returncode == 5:
+        print("[FAIL] Zero unit tests ran (unittest exit code 5 is disallowed in Slice 1+).", flush=True)
+        return False
     return proc.returncode == 0
 
 

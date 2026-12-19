@@ -118,7 +118,7 @@
           "unit_id": "U_SHARMA_1",
           "is_atomic": true,
           "guest_ids": ["G01", "G02"],
-          "seat_equiv": 2,
+          "seat_equiv": 3,
           "wheelchair_count": 1,
           "has_elder": true,
           "assigned_table_id": "T1"
@@ -143,11 +143,20 @@
         {
           "unit_id": "U_VERMA_1",
           "is_atomic": false,
-          "guest_ids": ["G07", "G08", "G09", "G10"],
-          "seat_equiv": 4,
+          "guest_ids": ["G07", "G08", "G09"],
+          "seat_equiv": 3,
           "wheelchair_count": 0,
           "has_elder": true,
           "assigned_table_id": "T1"
+        },
+        {
+          "unit_id": "U_VERMA_2",
+          "is_atomic": false,
+          "guest_ids": ["G10"],
+          "seat_equiv": 1,
+          "wheelchair_count": 0,
+          "has_elder": false,
+          "assigned_table_id": "T4"
         }
       ]
     },
@@ -160,11 +169,20 @@
         {
           "unit_id": "U_PATEL_1",
           "is_atomic": false,
-          "guest_ids": ["G11", "G12", "G13", "G14"],
-          "seat_equiv": 4,
+          "guest_ids": ["G11", "G12", "G13"],
+          "seat_equiv": 3,
           "wheelchair_count": 0,
           "has_elder": true,
           "assigned_table_id": "T2"
+        },
+        {
+          "unit_id": "U_PATEL_2",
+          "is_atomic": false,
+          "guest_ids": ["G14"],
+          "seat_equiv": 1,
+          "wheelchair_count": 0,
+          "has_elder": false,
+          "assigned_table_id": "T4"
         }
       ]
     },

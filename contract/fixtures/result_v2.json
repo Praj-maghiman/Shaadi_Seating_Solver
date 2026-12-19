@@ -125,7 +125,7 @@
           "is_pinned": true,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_SHARMA_1", "is_atomic": true, "guest_ids": ["G01", "G02"], "seat_equiv": 2, "wheelchair_count": 1, "has_elder": true, "assigned_table_id": "T1" },
+            { "unit_id": "U_SHARMA_1", "is_atomic": true, "guest_ids": ["G01", "G02"], "seat_equiv": 3, "wheelchair_count": 1, "has_elder": true, "assigned_table_id": "T1" },
             { "unit_id": "U_SHARMA_2", "is_atomic": false, "guest_ids": ["G03", "G04", "G05", "G06"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T1" }
           ]
         },
@@ -135,7 +135,8 @@
           "is_pinned": false,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_VERMA_1", "is_atomic": false, "guest_ids": ["G07", "G08", "G09", "G10"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T1" }
+            { "unit_id": "U_VERMA_1", "is_atomic": false, "guest_ids": ["G07", "G08", "G09"], "seat_equiv": 3, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T1" },
+            { "unit_id": "U_VERMA_2", "is_atomic": false, "guest_ids": ["G10"], "seat_equiv": 1, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T4" }
           ]
         },
         {
@@ -144,7 +145,8 @@
           "is_pinned": true,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_PATEL_1", "is_atomic": false, "guest_ids": ["G11", "G12", "G13", "G14"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T2" }
+            { "unit_id": "U_PATEL_1", "is_atomic": false, "guest_ids": ["G11", "G12", "G13"], "seat_equiv": 3, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T2" },
+            { "unit_id": "U_PATEL_2", "is_atomic": false, "guest_ids": ["G14"], "seat_equiv": 1, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T4" }
           ]
         },
         {
@@ -207,7 +209,7 @@
           "is_pinned": false,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_KAPOOR_1", "is_atomic": true, "guest_ids": ["G43", "G44"], "seat_equiv": 2, "wheelchair_count": 1, "has_elder": true, "assigned_table_id": "T2" },
+            { "unit_id": "U_KAPOOR_1", "is_atomic": true, "guest_ids": ["G43", "G44"], "seat_equiv": 3, "wheelchair_count": 1, "has_elder": true, "assigned_table_id": "T2" },
             { "unit_id": "U_KAPOOR_2", "is_atomic": false, "guest_ids": ["G45", "G46", "G47", "G48"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T2" }
           ]
         }
@@ -246,7 +248,7 @@
         "card_id": "AUD_02",
         "template_id": "TPL_SEAT_NEW_UNIT",
         "title": "Seated late RSVP Kapoor Family at Mandap Heated 2",
-        "summary": "Seated atomic wheelchair+caregiver unit U_KAPOOR_1 (2 seats, 1 wheelchair) and unit U_KAPOOR_2 (4 seats) at T2 (HEATED, accessible).",
+        "summary": "Seated atomic wheelchair+caregiver unit U_KAPOOR_1 (3 seats, 1 wheelchair) and unit U_KAPOOR_2 (4 seats) at T2 (HEATED, accessible).",
         "reason_code": "LATE_RSVP_ELDER_WHEELCHAIR",
         "affected_unit_ids": ["U_KAPOOR_1", "U_KAPOOR_2"],
         "from_table_id": null,
@@ -273,7 +275,7 @@
         "household_name": "Kapoor Family",
         "guest_names": ["Dada Rajendra Kapoor", "Sameer Kapoor"],
         "guest_count": 2,
-        "seat_equiv": 2,
+        "seat_equiv": 3,
         "from_table_id": null,
         "from_table_label": null,
         "to_table_id": "T2",
@@ -366,7 +368,7 @@
           "is_pinned": true,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_SHARMA_1", "is_atomic": true, "guest_ids": ["G01", "G02"], "seat_equiv": 2, "wheelchair_count": 1, "has_elder": true, "assigned_table_id": "T1" },
+            { "unit_id": "U_SHARMA_1", "is_atomic": true, "guest_ids": ["G01", "G02"], "seat_equiv": 3, "wheelchair_count": 1, "has_elder": true, "assigned_table_id": "T1" },
             { "unit_id": "U_SHARMA_2", "is_atomic": false, "guest_ids": ["G03", "G04", "G05", "G06"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T1" }
           ]
         },
@@ -376,7 +378,8 @@
           "is_pinned": false,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_VERMA_1", "is_atomic": false, "guest_ids": ["G07", "G08", "G09", "G10"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T1" }
+            { "unit_id": "U_VERMA_1", "is_atomic": false, "guest_ids": ["G07", "G08", "G09"], "seat_equiv": 3, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T1" },
+            { "unit_id": "U_VERMA_2", "is_atomic": false, "guest_ids": ["G10"], "seat_equiv": 1, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T5" }
           ]
         },
         {
@@ -385,7 +388,8 @@
           "is_pinned": true,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_PATEL_1", "is_atomic": false, "guest_ids": ["G11", "G12", "G13", "G14"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T2" }
+            { "unit_id": "U_PATEL_1", "is_atomic": false, "guest_ids": ["G11", "G12", "G13"], "seat_equiv": 3, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T2" },
+            { "unit_id": "U_PATEL_2", "is_atomic": false, "guest_ids": ["G14"], "seat_equiv": 1, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T4" }
           ]
         },
         {
@@ -403,7 +407,7 @@
           "is_pinned": false,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_BOSE_1", "is_atomic": false, "guest_ids": ["G21", "G22", "G23", "G24"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T5" }
+            { "unit_id": "U_BOSE_1", "is_atomic": false, "guest_ids": ["G21", "G22", "G23", "G24"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T4" }
           ]
         },
         {
@@ -430,7 +434,7 @@
           "is_pinned": false,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_KHANNA_1", "is_atomic": false, "guest_ids": ["G33", "G34", "G35", "G36"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T6" }
+            { "unit_id": "U_KHANNA_1", "is_atomic": false, "guest_ids": ["G33", "G34", "G35", "G36"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T5" }
           ]
         },
         {
@@ -439,7 +443,7 @@
           "is_pinned": false,
           "is_flex": true,
           "units": [
-            { "unit_id": "U_MEHTA_1", "is_atomic": false, "guest_ids": ["G37", "G38", "G39", "G40", "G41", "G42"], "seat_equiv": 6, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T4" }
+            { "unit_id": "U_MEHTA_1", "is_atomic": false, "guest_ids": ["G37", "G38", "G39", "G40", "G41", "G42"], "seat_equiv": 6, "wheelchair_count": 0, "has_elder": false, "assigned_table_id": "T6" }
           ]
         },
         {
@@ -448,7 +452,7 @@
           "is_pinned": false,
           "is_flex": false,
           "units": [
-            { "unit_id": "U_KAPOOR_1", "is_atomic": true, "guest_ids": ["G43", "G44"], "seat_equiv": 2, "wheelchair_count": 1, "has_elder": true, "assigned_table_id": "T2" },
+            { "unit_id": "U_KAPOOR_1", "is_atomic": true, "guest_ids": ["G43", "G44"], "seat_equiv": 3, "wheelchair_count": 1, "has_elder": true, "assigned_table_id": "T2" },
             { "unit_id": "U_KAPOOR_2", "is_atomic": false, "guest_ids": ["G45", "G46", "G47", "G48"], "seat_equiv": 4, "wheelchair_count": 0, "has_elder": true, "assigned_table_id": "T2" }
           ]
         }
