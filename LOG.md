@@ -28,3 +28,22 @@
 - **Verification**:
   - `python tools/gate.py`: `Contract Check: PASS` (4/4 fixtures), `Validator Isolation: PASS`, `Unit Tests: PASS` (`Ran 15 tests`, `OK`).
   - Seed-42 `generate_nri_ballroom_400(42)` repair: `SOLVED`, `0` hard violations, `moved_guests=12` (3 tables touched, 100.0% family cohesion), `< 20 ms` solve time, full template `audit_trail` and `usher_change_sheet`.
+
+## Session 4 — Slice 3 Quality Baseline, Pipeline Entrypoint & 3-Seed Benchmark (2026-12-19)
+- **Status**: `PASS` (`GATE_EXIT=0`)
+- **Summary**:
+  1. Implemented `engine/baseline.py` (`solve_quality_baseline` with `move_weight=0`, hardest-first placement, seeded tie-breaking, and local swap fallback + `naive_manual_repair` comparison helper).
+  2. Added `_causal_order_records` topological pass in `engine/solver.py` so table evacuation cards precede cards reusing freed tables while preserving sequential `AUD_###` IDs and `AUDIT_COMPLETENESS`.
+  3. Updated `engine/validator.py` (`is_baseline=True`) to compute `moved_guests` via `engine.hungarian.aligned_move_count` (keeping `engine/validator.py` strictly isolated from `solver`, `baseline`, `pipeline`, and `presets`).
+  4. Added `engine/presets.py`, `engine/pipeline.py` (`execute_repair_pipeline`), wired `tools/invoke_local.py` (supporting fixture paths and `--preset`), and added `tests/test_bench.py` + `tests/benchmark_results.json`.
+- **Measured 3-Seed Benchmark Results (`tests/benchmark_results.json`)**:
+  - `nri_ballroom_400` (`seed=42`): Quiet Repair `12 moved / 10ms / 100.0% cohesion` vs Aligned Full Re-Solve `364 -> 193 moved / 32ms / 100.0% cohesion` (`16.08x` reduction, Valid=`True`).
+  - `nri_ballroom_400` (`seed=101`): Quiet Repair `12 moved / 7ms / 100.0% cohesion` vs Aligned Full Re-Solve `367 -> 195 moved / 34ms / 100.0% cohesion` (`16.25x` reduction, Valid=`True`).
+  - `nri_ballroom_400` (`seed=202`): Quiet Repair `12 moved / 10ms / 100.0% cohesion` vs Aligned Full Re-Solve `365 -> 205 moved / 47ms / 100.0% cohesion` (`17.08x` reduction, Valid=`True`).
+  - `destination_240` (`seed=42`): Quiet Repair `17 moved / 5ms / 100.0% cohesion` vs Aligned Full Re-Solve `215 -> 119 moved / 13ms / 100.0% cohesion` (`7.00x` reduction, Valid=`True`).
+  - `destination_240` (`seed=101`): Quiet Repair `17 moved / 6ms / 100.0% cohesion` vs Aligned Full Re-Solve `215 -> 119 moved / 14ms / 100.0% cohesion` (`7.00x` reduction, Valid=`True`).
+  - `destination_240` (`seed=202`): Quiet Repair `21 moved / 6ms / 100.0% cohesion` vs Aligned Full Re-Solve `230 -> 120 moved / 14ms / 100.0% cohesion` (`5.71x` reduction, Valid=`True`).
+- **Verification**:
+  - `python tools/gate.py`: `Contract Check: PASS` (4/4 fixtures), `Validator Isolation: PASS`, `Unit Tests: PASS` (`Ran 20 tests in 0.746s`, `OK`).
+  - `python tools/invoke_local.py contract/fixtures/change_late_rsvp.json`: exit code `0`, `contract_valid=true`, `moved_guests=6` vs `aligned_moved_guests=14` (`2.33x` reduction).
+  - `python tools/invoke_local.py --preset nri_ballroom_400`: exit code `0`, `contract_valid=true`, `moved_guests=12` vs `aligned_moved_guests=193` (`16.08x` reduction).

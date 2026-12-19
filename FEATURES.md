@@ -13,8 +13,8 @@ Never mark any feature `PASS` until `python tools/gate.py` exits `0` with real p
 | F2.1 | Slice 2 | Backend | `engine/solver.py` L0–L3 escalation ladder | `python tools/gate.py` | PASS |
 | F2.2 | Slice 2 | Backend | `engine/solver.py` L4 honest Blocker Diagnostics + 3 override previews | `python tools/gate.py` | PASS |
 | F2.3 | Slice 2 | Backend | `engine/templates.py` & `engine/changesheet.py` | `python tools/gate.py` | PASS |
-| F3.1 | Slice 3 | Backend | `engine/baseline.py` quality-only full re-solve | `python tools/gate.py` | PENDING |
-| F3.2 | Slice 3 | Backend | `tests/test_bench.py` 3-seed benchmark vs aligned baseline | `python tools/gate.py` | PENDING |
+| F3.1 | Slice 3 | Backend | `engine/baseline.py` quality-only full re-solve | `python tools/gate.py` | PASS |
+| F3.2 | Slice 3 | Backend | `tests/test_bench.py` 3-seed benchmark vs aligned baseline | `python tools/gate.py` | PASS |
 | FA.1 | Slice A | AWS | `lambda/handler.py` + DynamoDB + Function URL | `python tools/gate.py` + AWS smoke test | PENDING |
 | F4.1 | Slice 4 | Frontend | `/web` 2D hall grid, diff toggle, audit cards, usher sheet, blocker panel | Frontend build + contract fixture render | PENDING |
 | F5.1 | Slice 5 | All | End-to-end Amplify <-> Lambda Function URL integration | End-to-end browser & API verification | PENDING |

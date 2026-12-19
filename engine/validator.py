@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from engine.hungarian import aligned_move_count
 from engine.model import (
     DEFAULT_OVERRIDES,
     DISRUPTION_CANCEL_HOUSEHOLD,
@@ -348,11 +349,19 @@ def validate_plan(
             )
 
     # Soft metrics across guests active in both v1 and v2
-    moved_guest_ids = {
-        gid
-        for gid, t1 in v1_guest_to_table.items()
-        if t1 is not None and gid in v2_guest_to_table and v2_guest_to_table[gid] != t1
-    }
+    if is_baseline:
+        _, best_mapping = aligned_move_count(v1_guest_to_table, v2_guest_to_table)
+        moved_guest_ids = {
+            gid
+            for gid, t1 in v1_guest_to_table.items()
+            if t1 is not None and gid in v2_guest_to_table and best_mapping.get(t1) != v2_guest_to_table[gid]
+        }
+    else:
+        moved_guest_ids = {
+            gid
+            for gid, t1 in v1_guest_to_table.items()
+            if t1 is not None and gid in v2_guest_to_table and v2_guest_to_table[gid] != t1
+        }
 
     moved_units = 0
     disrupted_households = 0

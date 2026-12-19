@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import heapq
 import itertools
 import time
 from typing import Any
@@ -1184,19 +1185,68 @@ def _try_level_3_split_unit(
     return True
 
 
-def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
-    """Build schema-valid AuditCard list ensuring 100% AUDIT_COMPLETENESS for moved v1 guests."""
-    cards: list[dict[str, Any]] = []
-    seq = 0
+def _causal_order_records(entries: list[tuple[dict[str, Any], bool]]) -> list[tuple[dict[str, Any], bool]]:
+    """Order audit entries so any evacuation from table T precedes any placement into T."""
+    n = len(entries)
+    if n <= 1:
+        return entries
 
+    adj: list[list[int]] = [[] for _ in range(n)]
+    indeg = [0] * n
+    by_to_tid: dict[str, list[int]] = {}
+    for j, (rec, _) in enumerate(entries):
+        to_tid = rec.get("to_table_id")
+        if to_tid is not None:
+            by_to_tid.setdefault(to_tid, []).append(j)
+
+    for i, (rec, _) in enumerate(entries):
+        from_tid = rec.get("from_table_id")
+        if from_tid is None:
+            continue
+        for j in by_to_tid.get(from_tid, ()):
+            if i != j:
+                adj[i].append(j)
+                indeg[j] += 1
+
+    heap: list[int] = [i for i in range(n) if indeg[i] == 0]
+    heapq.heapify(heap)
+    placed = [False] * n
+    ordered: list[tuple[dict[str, Any], bool]] = []
+
+    while len(ordered) < n:
+        if not heap:
+            # Break any cycle deterministically (e.g., mutual 2-table swap), preferring evacuations first.
+            rem = min(
+                (i for i in range(n) if not placed[i]),
+                key=lambda idx: (0 if entries[idx][0].get("from_table_id") is not None else 1, idx),
+            )
+            heapq.heappush(heap, rem)
+
+        idx = heapq.heappop(heap)
+        if placed[idx]:
+            continue
+        placed[idx] = True
+        ordered.append(entries[idx])
+        for nxt in adj[idx]:
+            if not placed[nxt]:
+                indeg[nxt] -= 1
+                if indeg[nxt] == 0:
+                    heapq.heappush(heap, nxt)
+
+    return ordered
+
+
+def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
+    """Build schema-valid AuditCard list in causal order with 100% AUDIT_COMPLETENESS."""
     # Index the primary causal record per unit_id
     record_by_unit: dict[str, dict[str, Any]] = {}
     for rec in ctx.move_records:
         record_by_unit[rec["unit_id"]] = rec
 
     covered_transitions: set[tuple[str, str | None, str | None]] = set()
+    raw_entries: list[tuple[dict[str, Any], bool]] = []
 
-    # Emit cards in causal move order, coalescing each unit's final net transition
+    # Collect moved/seated units coalescing each unit's final net transition
     seen_units: set[str] = set()
     for rec in ctx.move_records:
         uid = rec["unit_id"]
@@ -1208,7 +1258,6 @@ def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
             continue
         to_tid = u.get("assigned_table_id")
         gids = u.get("guest_ids", [])
-        # Determine actual v1 table for guests in this unit
         v1_tids = [ctx.v1_guest_table.get(g) for g in gids if g in ctx.v1_guest_table]
         from_tid = v1_tids[0] if v1_tids else None
 
@@ -1217,13 +1266,11 @@ def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
             continue
         seen_units.add(uid)
 
-        seq += 1
         card_rec = dict(final_rec)
         card_rec["from_table_id"] = from_tid
         card_rec["to_table_id"] = to_tid
         is_new_flex = bool(to_tid and to_tid in ctx.empty_in_v1_flex)
-        card = build_audit_card(f"AUD_{seq:03d}", card_rec, ctx.table_labels, is_new_flex=is_new_flex)
-        cards.append(card)
+        raw_entries.append((card_rec, is_new_flex))
         for gid in gids:
             covered_transitions.add((gid, from_tid, to_tid))
 
@@ -1238,7 +1285,6 @@ def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
                 v1_tid = ctx.v1_guest_table.get(gid)
                 if v1_tid is not None and v2_g2t.get(gid) != v1_tid:
                     if (gid, v1_tid, to_tid) not in covered_transitions:
-                        seq += 1
                         fallback_rec = {
                             "unit_id": uid,
                             "household_id": hh["household_id"],
@@ -1249,7 +1295,7 @@ def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
                             "to_table_id": to_tid,
                             "reason_code": REASON_EVICT_STANDARD_FOR_PRIORITY,
                         }
-                        cards.append(build_audit_card(f"AUD_{seq:03d}", fallback_rec, ctx.table_labels))
+                        raw_entries.append((fallback_rec, False))
                         for g in u["guest_ids"]:
                             covered_transitions.add((g, v1_tid, to_tid))
 
@@ -1269,7 +1315,6 @@ def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
         for hh in ctx.v1_state.get("households", []):
             if hh["household_id"] in cancelled_hids:
                 for u in hh.get("units", []):
-                    seq += 1
                     gids = u.get("guest_ids", [])
                     seat_eq = sum(2 if v1_guests.get(g, {}).get("is_wheelchair") else 1 for g in gids)
                     rec = {
@@ -1282,9 +1327,13 @@ def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
                         "to_table_id": None,
                         "reason_code": REASON_CANCEL_HOUSEHOLD,
                     }
-                    cards.append(build_audit_card(f"AUD_{seq:03d}", rec, ctx.table_labels))
+                    raw_entries.append((rec, False))
 
-    return cards
+    ordered_entries = _causal_order_records(raw_entries)
+    return [
+        build_audit_card(f"AUD_{seq:03d}", card_rec, ctx.table_labels, is_new_flex=is_new_flex)
+        for seq, (card_rec, is_new_flex) in enumerate(ordered_entries, start=1)
+    ]
 
 
 def _build_blocker_diagnostics(

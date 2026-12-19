@@ -1,0 +1,172 @@
+{
+  "results": [
+    {
+      "scenario": "nri_ballroom_400",
+      "seed": 42,
+      "quiet_repair": {
+        "status": "SOLVED",
+        "moved_guests": 12,
+        "solve_ms": 9,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 82.86,
+        "is_valid": true
+      },
+      "aligned_full_resolve": {
+        "status": "SOLVED",
+        "raw_moved_guests": 364,
+        "aligned_moved_guests": 193,
+        "solve_ms": 32,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 91.43,
+        "is_valid": true
+      },
+      "naive_manual_repair": {
+        "status": "SOLVED",
+        "moved_guests": 12,
+        "solve_ms": 6
+      },
+      "reduction_ratio": 16.08,
+      "valid": true
+    },
+    {
+      "scenario": "nri_ballroom_400",
+      "seed": 101,
+      "quiet_repair": {
+        "status": "SOLVED",
+        "moved_guests": 12,
+        "solve_ms": 7,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 82.86,
+        "is_valid": true
+      },
+      "aligned_full_resolve": {
+        "status": "SOLVED",
+        "raw_moved_guests": 367,
+        "aligned_moved_guests": 195,
+        "solve_ms": 30,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 91.43,
+        "is_valid": true
+      },
+      "naive_manual_repair": {
+        "status": "SOLVED",
+        "moved_guests": 12,
+        "solve_ms": 5
+      },
+      "reduction_ratio": 16.25,
+      "valid": true
+    },
+    {
+      "scenario": "nri_ballroom_400",
+      "seed": 202,
+      "quiet_repair": {
+        "status": "SOLVED",
+        "moved_guests": 12,
+        "solve_ms": 7,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 82.86,
+        "is_valid": true
+      },
+      "aligned_full_resolve": {
+        "status": "SOLVED",
+        "raw_moved_guests": 365,
+        "aligned_moved_guests": 205,
+        "solve_ms": 33,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 94.29,
+        "is_valid": true
+      },
+      "naive_manual_repair": {
+        "status": "SOLVED",
+        "moved_guests": 12,
+        "solve_ms": 7
+      },
+      "reduction_ratio": 17.08,
+      "valid": true
+    },
+    {
+      "scenario": "destination_240",
+      "seed": 42,
+      "quiet_repair": {
+        "status": "SOLVED",
+        "moved_guests": 17,
+        "solve_ms": 5,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 100.0,
+        "is_valid": true
+      },
+      "aligned_full_resolve": {
+        "status": "SOLVED",
+        "raw_moved_guests": 215,
+        "aligned_moved_guests": 119,
+        "solve_ms": 14,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 100.0,
+        "is_valid": true
+      },
+      "naive_manual_repair": {
+        "status": "SOLVED",
+        "moved_guests": 18,
+        "solve_ms": 3
+      },
+      "reduction_ratio": 7.0,
+      "valid": true
+    },
+    {
+      "scenario": "destination_240",
+      "seed": 101,
+      "quiet_repair": {
+        "status": "SOLVED",
+        "moved_guests": 17,
+        "solve_ms": 6,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 100.0,
+        "is_valid": true
+      },
+      "aligned_full_resolve": {
+        "status": "SOLVED",
+        "raw_moved_guests": 215,
+        "aligned_moved_guests": 119,
+        "solve_ms": 13,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 100.0,
+        "is_valid": true
+      },
+      "naive_manual_repair": {
+        "status": "SOLVED",
+        "moved_guests": 18,
+        "solve_ms": 3
+      },
+      "reduction_ratio": 7.0,
+      "valid": true
+    },
+    {
+      "scenario": "destination_240",
+      "seed": 202,
+      "quiet_repair": {
+        "status": "SOLVED",
+        "moved_guests": 21,
+        "solve_ms": 5,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 100.0,
+        "is_valid": true
+      },
+      "aligned_full_resolve": {
+        "status": "SOLVED",
+        "raw_moved_guests": 230,
+        "aligned_moved_guests": 120,
+        "solve_ms": 14,
+        "cohesion_pct": 100.0,
+        "elder_heated_pct": 100.0,
+        "is_valid": true
+      },
+      "naive_manual_repair": {
+        "status": "SOLVED",
+        "moved_guests": 17,
+        "solve_ms": 3
+      },
+      "reduction_ratio": 5.71,
+      "valid": true
+    }
+  ]
+}

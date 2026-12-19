@@ -7,22 +7,27 @@
   - `engine/model.py`, `engine/hungarian.py`, `engine/validator.py`, `engine/venue_gen.py`, `tests/test_validator.py`; tightened `tools/gate.py` to disallow exit code 5 (`0` tests).
 - **SLICE 2 (Quiet-Repair Solver L0–L4, Deterministic Templates & Usher Change Sheet)**: **DONE**
   - `engine/templates.py`, `engine/changesheet.py`, `engine/solver.py`, `tests/test_solver.py`; closed `H1_CAPACITY` validator loophole (`engine/validator.py`) and aligned `venue_v1.json`/`result_v2.json` with explicit human approval.
+- **SLICE 3 (Quality-Only Baseline, Causal Audit Polish, Presets, Pipeline Entrypoint & 3-Seed Benchmark)**: **DONE**
+  - `engine/baseline.py`, `engine/presets.py`, `engine/pipeline.py`, causal-order polish in `engine/solver.py`, Hungarian baseline scoring in `engine/validator.py` (`is_baseline=True`), wired `tools/invoke_local.py`, and `tests/test_bench.py` + `tests/benchmark_results.json`.
 
 ## Backend Lane (`/engine`, `/tests`)
-- **Done (Slice 1 & Slice 2)**:
+- **Done (Slice 1, Slice 2 & Slice 3)**:
   - `engine/model.py`: zone/disruption/override/soft-weight constants + immutable `apply_disruptions_metadata`, `build_guest_to_table_map`, `compute_table_loads`.
   - `engine/hungarian.py`: pure-Python `O(n^3)` Kuhn-Munkres `aligned_move_count`.
-  - `engine/validator.py`: AST-isolated H1–H6, `GUEST_CONSERVATION`, and `AUDIT_COMPLETENESS` validator independently recomputing `seat_equiv` from `guests[gid]["is_wheelchair"]` and verifying stored `unit["seat_equiv"]`.
+  - `engine/validator.py`: AST-isolated H1–H6, `GUEST_CONSERVATION`, and `AUDIT_COMPLETENESS` validator independently recomputing `seat_equiv` from `guests[gid]["is_wheelchair"]`, verifying stored `unit["seat_equiv"]`, and scoring `is_baseline=True` via Kuhn-Munkres Hungarian alignment.
   - `engine/venue_gen.py`: deterministic `generate_nri_ballroom_400`, `generate_destination_240`, and `generate_unsolvable_overload`.
   - `engine/templates.py`: fixed deterministic reason templates (`render_move_reason`) and schema-valid `AuditCard` builder (`build_audit_card`).
   - `engine/changesheet.py`: `build_usher_change_sheet` and `format_usher_sheet_text` for floor ushers.
-  - `engine/solver.py`: `repair_plan` L0–L3 escalation ladder + L4 Blocker Diagnostics with 3 real dry-run override simulations (`allow_main_hall_elder`, `allow_unpin_non_elder`, `activate_flex_accessible`).
-  - `tests/test_validator.py` & `tests/test_solver.py`: 15 unit tests passing (golden fixtures, seed-42 NRI-400/dest-240/unsolvable, lied `seat_equiv` catch, 8/8 mutations, Hungarian symmetry invariance, AST isolation, L0–L4 solver coverage).
-- **Pending (Slice 3+)**: `engine/baseline.py`, `tests/test_bench.py`.
+  - `engine/solver.py`: `repair_plan` L0–L3 escalation ladder + L4 Blocker Diagnostics with 3 real dry-run override simulations (`allow_main_hall_elder`, `allow_unpin_non_elder`, `activate_flex_accessible`) + causal topological audit ordering (`_causal_order_records`).
+  - `engine/baseline.py`: `solve_quality_baseline` (`move_weight=0`, hardest-first + local swap fallback) and `naive_manual_repair` comparison helper.
+  - `engine/presets.py`: `PRESET_IDS` & `get_preset` for `nri_ballroom_400`, `destination_240`, `unsolvable_overload`.
+  - `engine/pipeline.py`: `execute_repair_pipeline` single AWS-ready entrypoint returning schema-validated `RepairResponse`.
+  - `tests/test_validator.py`, `tests/test_solver.py`, & `tests/test_bench.py`: 20 unit tests passing (including 3-seed NRI-400 and Destination-240 benchmarks vs Hungarian-aligned baseline, `unsolvable_overload` + override pipeline, causal audit order, and `tests/benchmark_results.json`).
+- **Pending**: None (Backend Lane complete through Slice 3).
 
 ## AWS Lane (`/infra`, `/lambda`)
-- Status: Scaffolded (`lambda/__init__.py`, `infra/.gitkeep`).
-- Pending (Slice A): `lambda/handler.py`, DynamoDB state persistence, Function URL, and `tools/invoke_local.py` wiring.
+- Status: Scaffolded (`lambda/__init__.py`, `infra/.gitkeep`); `engine/pipeline.py` & `tools/invoke_local.py` wired to real pipeline.
+- Pending (Slice A): `lambda/handler.py`, DynamoDB state persistence, Function URL.
 
 ## Frontend Lane (`/web`)
 - Status: Scaffolded (`web/.gitkeep`).
@@ -39,5 +44,5 @@
 - None.
 
 ## Next Actions
-1. Begin **Slice 3 (`F3.1`–`F3.2`)**: implement `engine/baseline.py` (quality-only full re-solve) and `tests/test_bench.py` (3-seed benchmark vs aligned baseline).
-2. Verify via `python tools/gate.py`.
+1. Begin **Slice A (`FA.1`)**: implement `lambda/handler.py`, DynamoDB persistence, and Function URL wrapping `engine/pipeline.py`.
+2. Verify via `python tools/gate.py` + AWS smoke test.
