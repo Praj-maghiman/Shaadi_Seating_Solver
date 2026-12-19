@@ -11,6 +11,20 @@ from engine.solver import repair_plan
 from engine.validator import validate_plan
 
 
+class InvalidPlanError(RuntimeError):
+    """Raised when Quiet Repair reports SOLVED but fails independent H1-H6 validation."""
+
+    def __init__(
+        self,
+        message: str,
+        validation_report: dict[str, Any],
+        response_preview: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.validation_report = validation_report
+        self.response_preview = response_preview
+
+
 def _build_aws_meta(
     v1_state: dict[str, Any],
     duration_ms: int,
@@ -69,7 +83,7 @@ def execute_repair_pipeline(
     eff_aws_meta = _build_aws_meta(v1_state, total_ms, aws_meta)
     next_version = int(v1_state.get("version", 1)) + 1
 
-    return {
+    response = {
         "event_id": str(v1_state.get("event_id", "EVT_UNKNOWN")),
         "version": next_version,
         "status": qr_res["status"],
@@ -86,3 +100,12 @@ def execute_repair_pipeline(
         },
         "aws_meta": eff_aws_meta,
     }
+
+    if qr_res["status"] == "SOLVED" and not qr_validation["is_valid"]:
+        raise InvalidPlanError(
+            f"Quiet Repair reported SOLVED but failed independent validation: {qr_validation['summary']}",
+            validation_report=qr_validation,
+            response_preview=response,
+        )
+
+    return response

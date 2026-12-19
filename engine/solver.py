@@ -186,6 +186,7 @@ class _SolverContext:
         self.move_records: list[dict[str, Any]] = []
         self.opened_flex_tables: set[str] = set()
         self.max_escalation_level: int = 0
+        self.audit_fallback_count: int = 0
         self.unit_displace_reason: dict[str, tuple[str, str]] = {}
 
     def rebuild_loads(self) -> None:
@@ -1275,6 +1276,7 @@ def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
             covered_transitions.add((gid, from_tid, to_tid))
 
     # Safety pass: guarantee every v1 guest whose table changed is covered
+    ctx.audit_fallback_count = 0
     v2_g2t = build_guest_to_table_map(ctx.state)
     for hh in ctx.state.get("households", []):
         hh_name = hh.get("name", hh["household_id"])
@@ -1285,6 +1287,7 @@ def _build_audit_trail(ctx: _SolverContext) -> list[dict[str, Any]]:
                 v1_tid = ctx.v1_guest_table.get(gid)
                 if v1_tid is not None and v2_g2t.get(gid) != v1_tid:
                     if (gid, v1_tid, to_tid) not in covered_transitions:
+                        ctx.audit_fallback_count += 1
                         fallback_rec = {
                             "unit_id": uid,
                             "household_id": hh["household_id"],
@@ -1602,6 +1605,7 @@ def _repair_plan_impl(
             "usher_change_sheet": [],
             "blocker_diagnostics": blocker_diag,
             "move_records": [],
+            "audit_fallback_count": 0,
             "escalation_level": 4,
             "solve_ms": solve_ms,
         }
@@ -1620,6 +1624,7 @@ def _repair_plan_impl(
         "usher_change_sheet": usher_sheet,
         "blocker_diagnostics": None,
         "move_records": ctx.move_records,
+        "audit_fallback_count": ctx.audit_fallback_count,
         "escalation_level": ctx.max_escalation_level,
         "solve_ms": solve_ms,
     }

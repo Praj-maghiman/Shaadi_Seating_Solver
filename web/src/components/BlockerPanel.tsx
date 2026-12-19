@@ -29,13 +29,16 @@ export function BlockerPanel({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm font-extrabold text-rose-950 tracking-tight">
-                  No Valid Repair Without Breaking Safety Rules — 0 Hard Rules Violated
+                  UNSOLVABLE / Blocked — 0 Hard Rules Violated (v1 Preserved Intact)
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white">
                   Honest Blocker (L4)
                 </span>
               </div>
-              <p className="text-xs text-rose-900/90 mt-1 leading-relaxed max-w-4xl">
+              <p className="text-xs font-semibold text-rose-950 mt-1 leading-relaxed max-w-4xl">
+                No valid repair found within our bounded ladder without breaking safety rules — review pre-simulated overrides below
+              </p>
+              <p className="text-xs text-rose-900/90 mt-0.5 leading-relaxed max-w-4xl">
                 {diagnostics.reason_summary}
               </p>
             </div>

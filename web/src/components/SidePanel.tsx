@@ -34,6 +34,12 @@ export function SidePanel({
   const usherRows = repairResponse?.quiet_repair.usher_change_sheet ?? [];
   const validation = repairResponse?.quiet_repair.validation ?? null;
   const baselineVal = repairResponse?.full_resolve_baseline?.validation ?? null;
+  const isUnsolvableNullState =
+    repairResponse?.status === 'UNSOLVABLE' ||
+    repairResponse?.quiet_repair.state === null;
+  const displayedViolationCount = isUnsolvableNullState
+    ? 0
+    : (validation?.hard_violations.length ?? 0);
 
   const handleCopyUsher = async () => {
     if (!repairResponse || usherRows.length === 0) return;
@@ -120,7 +126,7 @@ export function SidePanel({
             <p className="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">
               Click <strong className="text-slate-700">Inject Chaos &amp; Run Quiet Repair</strong>{' '}
               above to simulate late RSVPs, feud exclusions, or heater failures and compare Quiet
-              Repair against the Full Re-Solve baseline.
+              Repair against the Full Re-Solve (Regenerate-Style Baseline).
             </p>
             <div className="mt-4 w-full max-w-sm rounded-xl bg-slate-50 border border-slate-200 p-3 text-left">
               <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
@@ -287,7 +293,9 @@ export function SidePanel({
               className={`rounded-xl border p-3 ${
                 validation?.is_valid
                   ? 'border-emerald-300 bg-emerald-50/70'
-                  : 'border-rose-300 bg-rose-50/70'
+                  : isUnsolvableNullState
+                    ? 'border-amber-300 bg-amber-50/70'
+                    : 'border-rose-300 bg-rose-50/70'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-2">
@@ -298,10 +306,16 @@ export function SidePanel({
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     validation?.is_valid
                       ? 'bg-emerald-600 text-white'
-                      : 'bg-rose-600 text-white'
+                      : isUnsolvableNullState
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-rose-600 text-white'
                   }`}
                 >
-                  {validation?.is_valid ? 'PASS' : 'BLOCKED'}
+                  {isUnsolvableNullState
+                    ? 'UNSOLVABLE / BLOCKED'
+                    : validation?.is_valid
+                      ? 'PASS'
+                      : 'BLOCKED'}
                 </span>
               </div>
 
@@ -310,12 +324,12 @@ export function SidePanel({
                   <span className="font-medium text-slate-700">Hard Constraints (H1–H6)</span>
                   <span
                     className={`font-bold tabular-nums ${
-                      (validation?.hard_violations.length ?? 0) === 0
+                      displayedViolationCount === 0
                         ? 'text-emerald-700'
                         : 'text-rose-700'
                     }`}
                   >
-                    {validation?.hard_violations.length ?? 0} H1–H6 Violations
+                    {displayedViolationCount} H1–H6 Violations
                   </span>
                 </div>
 
@@ -323,7 +337,9 @@ export function SidePanel({
                   <span className="font-medium text-slate-700">Guest Conservation</span>
                   <span
                     className={`font-bold ${
-                      proof?.guestConservationOk ? 'text-emerald-700' : 'text-slate-600'
+                      isUnsolvableNullState || proof?.guestConservationOk
+                        ? 'text-emerald-700'
+                        : 'text-slate-600'
                     }`}
                   >
                     {repairResponse.status === 'SOLVED'
@@ -344,10 +360,18 @@ export function SidePanel({
                 </div>
               </div>
 
-              {validation && (
-                <p className="text-[11px] text-slate-700 mt-2 leading-snug">
-                  {validation.summary}
+              {isUnsolvableNullState ? (
+                <p className="text-[11px] font-semibold text-amber-950 mt-2 leading-snug">
+                  UNSOLVABLE / Blocked — 0 Hard Rules Violated (v1 Preserved Intact). No valid
+                  repair found within our bounded ladder without breaking safety rules — review
+                  pre-simulated overrides below.
                 </p>
+              ) : (
+                validation && (
+                  <p className="text-[11px] text-slate-700 mt-2 leading-snug">
+                    {validation.summary}
+                  </p>
+                )
               )}
             </div>
 
@@ -395,7 +419,7 @@ export function SidePanel({
               <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-3">
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h4 className="text-xs font-bold text-rose-950">
-                    Full Re-Solve vs. Quiet Repair (Hungarian-Aligned)
+                    Full Re-Solve (Regenerate-Style Baseline) vs. Quiet Repair (Hungarian-Aligned)
                   </h4>
                   {proof.disruptionRatio !== '—' && (
                     <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold tabular-nums">
@@ -405,12 +429,14 @@ export function SidePanel({
                 </div>
                 <div className="space-y-1.5 text-xs tabular-nums">
                   <div className="flex items-center justify-between bg-white rounded-lg border border-rose-200/70 px-2.5 py-1.5">
-                    <span className="text-slate-600">Full Re-Solve Raw Table-ID Moves</span>
+                    <span className="text-slate-600">
+                      Full Re-Solve (Regenerate-Style Baseline) Raw Table-ID Moves
+                    </span>
                     <span className="font-bold text-rose-700">{proof.rawBaselineMoved} guests</span>
                   </div>
                   <div className="flex items-center justify-between bg-white rounded-lg border border-rose-200/70 px-2.5 py-1.5">
                     <span className="text-slate-600">
-                      Full Re-Solve Hungarian-Aligned Moves
+                      Full Re-Solve (Regenerate-Style Baseline) Hungarian-Aligned Moves
                     </span>
                     <span className="font-bold text-rose-800">
                       {proof.alignedBaselineMoved} guests

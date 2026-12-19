@@ -80,7 +80,7 @@ export function KpiBanner({
               {repairResponse.full_resolve_baseline && (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-bold text-rose-900 tabular-nums shadow-2xs">
                   <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                  <span>Full Re-Solve Baseline:</span>
+                  <span>Full Re-Solve (Regenerate-Style Baseline):</span>
                   <span>
                     {proof.alignedBaselineMoved} guests moved — {proof.disruptionRatio}x more
                     disruption, Hungarian-aligned
@@ -94,7 +94,7 @@ export function KpiBanner({
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-xs font-bold text-rose-900">
               <ShieldCheck className="w-4 h-4 text-rose-600 shrink-0" />
               <span>
-                Strict H1–H6 Blocker Detected — 0 Hard Rules Violated (Select Override Below)
+                UNSOLVABLE / Blocked — 0 Hard Rules Violated (v1 Preserved Intact)
               </span>
             </div>
           )}
@@ -129,7 +129,7 @@ export function KpiBanner({
                 : 'text-rose-700 hover:bg-rose-50'
             }`}
           >
-            <span>Full Re-Solve (Baseline Wreckage)</span>
+            <span>Full Re-Solve (Regenerate-Style Baseline)</span>
           </button>
 
           <button

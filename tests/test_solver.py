@@ -11,7 +11,9 @@ from engine.changesheet import format_usher_sheet_text
 from engine.model import (
     DEFAULT_OVERRIDES,
     DISRUPTION_ADD_HOUSEHOLD,
+    OVERRIDE_ACTIVATE_FLEX_ACCESSIBLE,
     OVERRIDE_ALLOW_MAIN_HALL_ELDER,
+    OVERRIDE_ALLOW_UNPIN_NON_ELDER,
     ZONE_ENTRANCE_DRAUGHTY,
     ZONE_HEATED,
     ZONE_MAIN_HALL,
@@ -460,6 +462,56 @@ class TestQuietRepairSolver(unittest.TestCase):
             if gobj.get("caregiver_id"):
                 self.assertEqual(g2t[gid], g2t[gobj["caregiver_id"]])
         _assert_schema_valid_repair_response(self, v1, disr, res, report)
+
+    def test_audit_fallback_zero_fire(self) -> None:
+        # 1. NRI 400 (seeds 42, 101, 202)
+        for seed in (42, 101, 202):
+            v1, disr = generate_nri_ballroom_400(seed=seed)
+            res = repair_plan(v1, disr)
+            self.assertEqual(res["status"], "SOLVED")
+            self.assertEqual(
+                res["audit_fallback_count"],
+                0,
+                f"nri_ballroom_400 seed={seed} triggered audit fallback",
+            )
+
+        # 2. Destination 240 (seeds 42, 101, 202)
+        for seed in (42, 101, 202):
+            v1, disr = generate_destination_240(seed=seed)
+            res = repair_plan(v1, disr)
+            self.assertEqual(res["status"], "SOLVED")
+            self.assertEqual(
+                res["audit_fallback_count"],
+                0,
+                f"destination_240 seed={seed} triggered audit fallback",
+            )
+
+        # 3. Unsolvable overload + overrides
+        v1_u, disr_u = generate_unsolvable_overload(seed=42)
+        for ov_key in (
+            OVERRIDE_ALLOW_MAIN_HALL_ELDER,
+            OVERRIDE_ALLOW_UNPIN_NON_ELDER,
+            OVERRIDE_ACTIVATE_FLEX_ACCESSIBLE,
+        ):
+            ov = dict(DEFAULT_OVERRIDES)
+            ov[ov_key] = True
+            res_u = repair_plan(v1_u, disr_u, overrides=ov)
+            self.assertEqual(
+                res_u["audit_fallback_count"],
+                0,
+                f"unsolvable_overload override={ov_key} triggered audit fallback",
+            )
+
+        # 4. Golden fixture
+        v1_g = _load_fixture("venue_v1.json")
+        change_g = _load_fixture("change_late_rsvp.json")
+        res_g = repair_plan(v1_g, change_g)
+        self.assertEqual(res_g["status"], "SOLVED")
+        self.assertEqual(
+            res_g["audit_fallback_count"],
+            0,
+            "Golden fixture triggered audit fallback",
+        )
 
 
 if __name__ == "__main__":

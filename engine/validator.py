@@ -105,8 +105,9 @@ def validate_plan(
 
     v2_tables = {t["table_id"]: t for t in actual_v2.get("tables", [])}
     v2_guests = actual_v2.get("guests", {})
+    allow_flex_acc = bool(eff_overrides.get("activate_flex_accessible", False))
 
-    # 1. GUEST_CONSERVATION & structural integrity
+    # 1. GUEST_CONSERVATION & structural integrity (including H1_TABLE_TAMPER)
     if set(v2_tables.keys()) != set(expected_tables.keys()):
         missing_t = sorted(set(expected_tables.keys()) - set(v2_tables.keys()))
         extra_t = sorted(set(v2_tables.keys()) - set(expected_tables.keys()))
@@ -117,16 +118,30 @@ def validate_plan(
                 "entity_ids": missing_t + extra_t,
             }
         )
-    else:
-        for tid, exp_t in expected_tables.items():
-            if v2_tables[tid].get("zone") != exp_t.get("zone"):
-                violations.append(
-                    {
-                        "code": "H3",
-                        "message": f"[GUEST_CONSERVATION] Table {tid} zone tampered ({v2_tables[tid].get('zone')} != {exp_t.get('zone')}).",
-                        "entity_ids": [tid],
-                    }
-                )
+
+    for tid in sorted(expected_tables.keys()):
+        if tid not in v2_tables:
+            continue
+        exp_t = expected_tables[tid]
+        cand_t = v2_tables[tid]
+        is_flex_exempt = allow_flex_acc and bool(exp_t.get("is_flex_table", False))
+        tampered_attrs: list[str] = []
+        for attr in ("capacity", "is_accessible", "max_wheelchairs", "is_flex_table", "zone"):
+            if is_flex_exempt and attr in ("is_accessible", "max_wheelchairs"):
+                continue
+            if cand_t.get(attr) != exp_t.get(attr):
+                tampered_attrs.append(attr)
+        if tampered_attrs:
+            violations.append(
+                {
+                    "code": "H1",
+                    "message": (
+                        f"[H1_TABLE_TAMPER] Table {tid} mutated immutable attribute(s) "
+                        f"{tampered_attrs} vs expected venue."
+                    ),
+                    "entity_ids": [tid],
+                }
+            )
 
     unit_guest_counts: dict[str, int] = {}
     unassigned_guests: list[str] = []
@@ -141,7 +156,7 @@ def validate_plan(
                 v2_guest_to_table[gid] = tid
                 if tid is None:
                     unassigned_guests.append(gid)
-                elif tid not in v2_tables:
+                elif tid not in expected_tables:
                     invalid_table_refs.append(gid)
 
     duplicate_guests = sorted(gid for gid, cnt in unit_guest_counts.items() if cnt > 1)
@@ -188,8 +203,9 @@ def validate_plan(
         )
 
     # Accumulate per-table loads independently from guest is_wheelchair flags (never trust unit.seat_equiv).
-    table_seat_equiv: dict[str, int] = {tid: 0 for tid in v2_tables}
-    table_wheelchairs: dict[str, int] = {tid: 0 for tid in v2_tables}
+    # Read all table attributes exclusively from expected_tables (never trust candidate v2_tables).
+    table_seat_equiv: dict[str, int] = {tid: 0 for tid in expected_tables}
+    table_wheelchairs: dict[str, int] = {tid: 0 for tid in expected_tables}
     flex_seats_used = 0
 
     for hh in actual_v2.get("households", []):
@@ -218,20 +234,19 @@ def validate_plan(
                     }
                 )
 
-            if tid is None or tid not in v2_tables:
+            if tid is None or tid not in expected_tables:
                 continue
             table_seat_equiv[tid] += computed_unit_seats
-            if v2_tables[tid].get("is_flex_table"):
+            if expected_tables[tid].get("is_flex_table"):
                 flex_seats_used += computed_unit_seats
             for gid in gids:
                 gobj = expected_guests.get(gid) or v2_guests.get(gid) or {}
                 if gobj.get("is_wheelchair"):
                     table_wheelchairs[tid] += 1
 
-    allow_flex_acc = bool(eff_overrides.get("activate_flex_accessible", False))
-
     # 2. H1_CAPACITY & H1_WHEELCHAIR_CAP
-    for tid, table in v2_tables.items():
+    for tid in sorted(expected_tables.keys()):
+        table = expected_tables[tid]
         cap = int(table["capacity"])
         load = table_seat_equiv[tid]
         if load > cap:
@@ -259,11 +274,11 @@ def validate_plan(
     for gid in sorted(expected_guest_ids):
         gobj = expected_guests[gid]
         tid = v2_guest_to_table.get(gid)
-        if tid is None or tid not in v2_tables:
+        if tid is None or tid not in expected_tables:
             if gobj.get("is_elder"):
                 total_elders += 1
             continue
-        table = v2_tables[tid]
+        table = expected_tables[tid]
         eff_accessible = bool(table.get("is_accessible")) or (allow_flex_acc and bool(table.get("is_flex_table")))
         if gobj.get("is_wheelchair") and not eff_accessible:
             violations.append(

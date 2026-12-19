@@ -6,7 +6,7 @@
       "quiet_repair": {
         "status": "SOLVED",
         "moved_guests": 12,
-        "solve_ms": 9,
+        "solve_ms": 7,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 82.86,
         "is_valid": true
@@ -15,15 +15,19 @@
         "status": "SOLVED",
         "raw_moved_guests": 364,
         "aligned_moved_guests": 193,
-        "solve_ms": 32,
+        "solve_ms": 26,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 91.43,
         "is_valid": true
       },
       "naive_manual_repair": {
         "status": "SOLVED",
-        "moved_guests": 12,
-        "solve_ms": 6
+        "naive_valid": true,
+        "naive_hard_violations_count": 0,
+        "naive_violation_codes": [],
+        "naive_raw_moved": 12,
+        "naive_aligned_moved": 12,
+        "solve_ms": 5
       },
       "reduction_ratio": 16.08,
       "valid": true
@@ -34,7 +38,7 @@
       "quiet_repair": {
         "status": "SOLVED",
         "moved_guests": 12,
-        "solve_ms": 7,
+        "solve_ms": 6,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 82.86,
         "is_valid": true
@@ -43,14 +47,18 @@
         "status": "SOLVED",
         "raw_moved_guests": 367,
         "aligned_moved_guests": 195,
-        "solve_ms": 30,
+        "solve_ms": 26,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 91.43,
         "is_valid": true
       },
       "naive_manual_repair": {
         "status": "SOLVED",
-        "moved_guests": 12,
+        "naive_valid": true,
+        "naive_hard_violations_count": 0,
+        "naive_violation_codes": [],
+        "naive_raw_moved": 12,
+        "naive_aligned_moved": 12,
         "solve_ms": 5
       },
       "reduction_ratio": 16.25,
@@ -62,7 +70,7 @@
       "quiet_repair": {
         "status": "SOLVED",
         "moved_guests": 12,
-        "solve_ms": 7,
+        "solve_ms": 6,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 82.86,
         "is_valid": true
@@ -71,15 +79,19 @@
         "status": "SOLVED",
         "raw_moved_guests": 365,
         "aligned_moved_guests": 205,
-        "solve_ms": 33,
+        "solve_ms": 27,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 94.29,
         "is_valid": true
       },
       "naive_manual_repair": {
         "status": "SOLVED",
-        "moved_guests": 12,
-        "solve_ms": 7
+        "naive_valid": true,
+        "naive_hard_violations_count": 0,
+        "naive_violation_codes": [],
+        "naive_raw_moved": 12,
+        "naive_aligned_moved": 12,
+        "solve_ms": 6
       },
       "reduction_ratio": 17.08,
       "valid": true
@@ -99,15 +111,19 @@
         "status": "SOLVED",
         "raw_moved_guests": 215,
         "aligned_moved_guests": 119,
-        "solve_ms": 14,
+        "solve_ms": 11,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 100.0,
         "is_valid": true
       },
       "naive_manual_repair": {
         "status": "SOLVED",
-        "moved_guests": 18,
-        "solve_ms": 3
+        "naive_valid": true,
+        "naive_hard_violations_count": 0,
+        "naive_violation_codes": [],
+        "naive_raw_moved": 18,
+        "naive_aligned_moved": 16,
+        "solve_ms": 2
       },
       "reduction_ratio": 7.0,
       "valid": true
@@ -118,7 +134,7 @@
       "quiet_repair": {
         "status": "SOLVED",
         "moved_guests": 17,
-        "solve_ms": 6,
+        "solve_ms": 5,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 100.0,
         "is_valid": true
@@ -127,15 +143,19 @@
         "status": "SOLVED",
         "raw_moved_guests": 215,
         "aligned_moved_guests": 119,
-        "solve_ms": 13,
+        "solve_ms": 11,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 100.0,
         "is_valid": true
       },
       "naive_manual_repair": {
         "status": "SOLVED",
-        "moved_guests": 18,
-        "solve_ms": 3
+        "naive_valid": true,
+        "naive_hard_violations_count": 0,
+        "naive_violation_codes": [],
+        "naive_raw_moved": 18,
+        "naive_aligned_moved": 18,
+        "solve_ms": 2
       },
       "reduction_ratio": 7.0,
       "valid": true
@@ -155,15 +175,19 @@
         "status": "SOLVED",
         "raw_moved_guests": 230,
         "aligned_moved_guests": 120,
-        "solve_ms": 14,
+        "solve_ms": 11,
         "cohesion_pct": 100.0,
         "elder_heated_pct": 100.0,
         "is_valid": true
       },
       "naive_manual_repair": {
         "status": "SOLVED",
-        "moved_guests": 17,
-        "solve_ms": 3
+        "naive_valid": true,
+        "naive_hard_violations_count": 0,
+        "naive_violation_codes": [],
+        "naive_raw_moved": 17,
+        "naive_aligned_moved": 15,
+        "solve_ms": 2
       },
       "reduction_ratio": 5.71,
       "valid": true

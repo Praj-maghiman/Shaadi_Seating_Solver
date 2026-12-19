@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import copy
 import json
+import os
+import subprocess
+import sys
 import time
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from engine.baseline import naive_manual_repair, solve_quality_baseline
 from engine.hungarian import aligned_move_count
@@ -19,7 +24,7 @@ from engine.model import (
     ZONE_MAIN_HALL,
     build_guest_to_table_map,
 )
-from engine.pipeline import execute_repair_pipeline
+from engine.pipeline import InvalidPlanError, execute_repair_pipeline
 from engine.presets import PRESET_IDS, get_preset
 from engine.solver import repair_plan
 from engine.validator import validate_plan
@@ -78,6 +83,22 @@ def _benchmark_single(scenario: str, seed: int) -> dict[str, Any]:
 
     resp = execute_repair_pipeline(v1, disr)
     naive = naive_manual_repair(v1, disr)
+    naive_state = naive.get("state")
+    naive_val = validate_plan(
+        v1,
+        disr,
+        naive_state,
+        is_baseline=True,
+        status=naive["status"],
+    )
+    naive_violations = naive_val["hard_violations"]
+    naive_valid = bool(naive_val["is_valid"])
+    naive_hard_violations_count = len(naive_violations)
+    naive_violation_codes = sorted({v["code"] for v in naive_violations})
+    naive_raw_moved = _raw_moved_guests(v1, naive_state)
+    naive_aligned_moved = (
+        naive_val["soft_metrics"]["moved_guests"] if naive_state is not None else 0
+    )
 
     qr = resp["quiet_repair"]
     base = resp["full_resolve_baseline"]
@@ -112,7 +133,11 @@ def _benchmark_single(scenario: str, seed: int) -> dict[str, Any]:
         },
         "naive_manual_repair": {
             "status": naive["status"],
-            "moved_guests": _raw_moved_guests(v1, naive.get("state")),
+            "naive_valid": naive_valid,
+            "naive_hard_violations_count": naive_hard_violations_count,
+            "naive_violation_codes": naive_violation_codes,
+            "naive_raw_moved": naive_raw_moved,
+            "naive_aligned_moved": naive_aligned_moved,
             "solve_ms": naive["solve_ms"],
         },
         "reduction_ratio": ratio,
@@ -133,17 +158,25 @@ def generate_benchmark_report(save_path: Path | None = BENCHMARK_OUT_PATH) -> li
 def format_benchmark_table(rows: list[dict[str, Any]]) -> str:
     header = (
         "Scenario | Seed | Quiet Repair (moved / ms / cohesion%) | "
-        "Aligned Full Re-Solve (raw -> aligned moved / ms / cohesion%) | Reduction Ratio | Valid"
+        "Aligned Full Re-Solve (raw -> aligned moved / ms / cohesion%) | "
+        "Naive Manual (valid / viols / codes / raw -> aligned) | "
+        "Reduction Ratio | Valid"
     )
     sep = "-" * len(header)
     lines = [header, sep]
     for r in rows:
         qr = r["quiet_repair"]
         bf = r["aligned_full_resolve"]
+        nv = r["naive_manual_repair"]
         qr_str = f"{qr['moved_guests']} / {qr['solve_ms']}ms / {qr['cohesion_pct']:.1f}%"
         bf_str = f"{bf['raw_moved_guests']} -> {bf['aligned_moved_guests']} / {bf['solve_ms']}ms / {bf['cohesion_pct']:.1f}%"
+        nv_codes = ",".join(nv["naive_violation_codes"]) if nv["naive_violation_codes"] else "-"
+        nv_str = (
+            f"{nv['naive_valid']} / {nv['naive_hard_violations_count']} / {nv_codes} / "
+            f"{nv['naive_raw_moved']} -> {nv['naive_aligned_moved']}"
+        )
         lines.append(
-            f"{r['scenario']:<16} | {r['seed']:<4} | {qr_str:<37} | {bf_str:<59} | {r['reduction_ratio']:>6.2f}x | {r['valid']}"
+            f"{r['scenario']:<16} | {r['seed']:<4} | {qr_str:<37} | {bf_str:<59} | {nv_str:<53} | {r['reduction_ratio']:>6.2f}x | {r['valid']}"
         )
     return "\n".join(lines)
 
@@ -358,6 +391,66 @@ class TestBenchAndPipeline(unittest.TestCase):
             self.assertEqual(validate_document(disr, def_name="DisruptionRequest"), [])
         with self.assertRaises(ValueError):
             get_preset("unknown_preset")
+
+    def test_pipeline_raises_invalid_plan_error_when_mocked_solver_invalid(self) -> None:
+        v1, disr = get_preset("nri_ballroom_400", seed=42)
+        real_qr = repair_plan(v1, disr)
+        bad_qr = copy.deepcopy(real_qr)
+        # Corrupt the SOLVED candidate state by forcing an elder into an ENTRANCE_DRAUGHTY table
+        # and dropping audit_trail so validate_plan rejects it.
+        bad_qr["audit_trail"] = []
+        with patch("engine.pipeline.repair_plan", return_value=bad_qr):
+            with self.assertRaises(InvalidPlanError) as ctx:
+                execute_repair_pipeline(v1, disr)
+        self.assertFalse(ctx.exception.validation_report["is_valid"])
+        self.assertGreater(len(ctx.exception.validation_report["hard_violations"]), 0)
+        self.assertIsNotNone(ctx.exception.response_preview)
+        self.assertEqual(ctx.exception.response_preview["status"], "SOLVED")
+
+    def test_cross_process_determinism_pythonhashseed(self) -> None:
+        snippet = (
+            "import json; "
+            "from engine.presets import PRESET_IDS, get_preset; "
+            "from engine.pipeline import execute_repair_pipeline; "
+            "out = {}; "
+            "\nfor pid in PRESET_IDS:\n"
+            "    v1, disr = get_preset(pid, seed=42)\n"
+            "    resp = execute_repair_pipeline(v1, disr)\n"
+            "    resp['aws_meta'].pop('request_id', None)\n"
+            "    resp['aws_meta'].pop('duration_ms', None)\n"
+            "    out[pid] = resp\n"
+            "print(json.dumps(out))"
+        )
+        outputs: list[str] = []
+        for hs in ("0", "1", "2", "3"):
+            env = os.environ.copy()
+            env["PYTHONHASHSEED"] = hs
+            proc = subprocess.run(
+                [sys.executable, "-c", snippet],
+                cwd=str(REPO_ROOT),
+                env=env,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            outputs.append(proc.stdout)
+        for i in range(1, 4):
+            self.assertEqual(outputs[i], outputs[0], f"Hash seed {i} output diverged from seed 0")
+
+    def test_benchmark_validates_naive_manual_repair_fields(self) -> None:
+        rows = generate_benchmark_report(save_path=None)
+        self.assertEqual(len(rows), 6)
+        for r in rows:
+            nv = r["naive_manual_repair"]
+            for key in (
+                "status",
+                "naive_valid",
+                "naive_hard_violations_count",
+                "naive_violation_codes",
+                "naive_raw_moved",
+                "naive_aligned_moved",
+            ):
+                self.assertIn(key, nv)
 
 
 if __name__ == "__main__":

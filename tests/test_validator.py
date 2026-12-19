@@ -393,6 +393,59 @@ class TestValidatorAndSlice1(unittest.TestCase):
             f"Expected H1_CAPACITY violation, got: {report['hard_violations']}",
         )
 
+    def test_h1_catches_table_capacity_tamper(self) -> None:
+        base_v1 = _load_fixture("venue_v1.json")
+        cand_v2 = copy.deepcopy(base_v1)
+        # Candidate tampers with T1 capacity (10 -> 20) and stuffs U_BOSE_1 onto T1
+        for tbl in cand_v2["tables"]:
+            if tbl["table_id"] == "T1":
+                tbl["capacity"] = 20
+                break
+        for hh in cand_v2["households"]:
+            for u in hh["units"]:
+                if u["unit_id"] == "U_BOSE_1":
+                    u["assigned_table_id"] = "T1"
+        report = validate_plan(base_v1, [], cand_v2, is_baseline=True)
+        _assert_validation_report_schema(self, report)
+        self.assertFalse(report["is_valid"])
+        self.assertTrue(
+            any("H1_TABLE_TAMPER" in v["message"] and v["code"] == "H1" for v in report["hard_violations"]),
+            f"Expected H1_TABLE_TAMPER violation, got: {report['hard_violations']}",
+        )
+        self.assertTrue(
+            any("H1_CAPACITY" in v["message"] and v["code"] == "H1" for v in report["hard_violations"]),
+            f"Expected H1_CAPACITY violation against expected capacity 10, got: {report['hard_violations']}",
+        )
+
+    def test_h1_catches_table_accessible_tamper(self) -> None:
+        base_v1 = _load_fixture("venue_v1.json")
+        # Unpin H_SHARMA in v1 so only table-accessibility & tamper violations are isolated
+        for hh in base_v1["households"]:
+            if hh["household_id"] == "H_SHARMA":
+                hh["is_pinned"] = False
+        cand_v2 = copy.deepcopy(base_v1)
+        # Candidate flips T4 (non-accessible) -> is_accessible=True, max_wheelchairs=1 and seats U_SHARMA_1 there
+        for tbl in cand_v2["tables"]:
+            if tbl["table_id"] == "T4":
+                tbl["is_accessible"] = True
+                tbl["max_wheelchairs"] = 1
+                break
+        for hh in cand_v2["households"]:
+            for u in hh["units"]:
+                if u["unit_id"] == "U_SHARMA_1":
+                    u["assigned_table_id"] = "T4"
+        report = validate_plan(base_v1, [], cand_v2, is_baseline=True)
+        _assert_validation_report_schema(self, report)
+        self.assertFalse(report["is_valid"])
+        self.assertTrue(
+            any("H1_TABLE_TAMPER" in v["message"] and v["code"] == "H1" for v in report["hard_violations"]),
+            f"Expected H1_TABLE_TAMPER violation, got: {report['hard_violations']}",
+        )
+        self.assertTrue(
+            any("H2_ACCESSIBLE" in v["message"] and v["code"] == "H2" for v in report["hard_violations"]),
+            f"Expected H2_ACCESSIBLE violation against expected non-accessible T4, got: {report['hard_violations']}",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
