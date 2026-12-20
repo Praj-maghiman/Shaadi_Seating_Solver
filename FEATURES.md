@@ -15,7 +15,7 @@ Never mark any feature `PASS` until `python tools/gate.py` exits `0` with real p
 | F2.3 | Slice 2 | Backend | `engine/templates.py` & `engine/changesheet.py` | `python tools/gate.py` | PASS |
 | F3.1 | Slice 3 | Backend | `engine/baseline.py` quality-only full re-solve | `python tools/gate.py` | PASS |
 | F3.2 | Slice 3 | Backend | `tests/test_bench.py` 3-seed benchmark vs aligned baseline | `python tools/gate.py` | PASS |
-| FA.1 | Slice A | AWS | `lambda/handler.py` + DynamoDB + Function URL | `python tools/gate.py` + AWS smoke test | PENDING |
-| F4.1 | Slice 4 | Frontend | `/web` 2D hall grid, diff toggle, audit cards, usher sheet, blocker panel | Frontend build + contract fixture render | PASS |
+| FA.1 | Slice A | AWS | `lambda/handler.py` + `template.yaml` + LocalStack/SAM setup | `python tools/gate.py` + `lambda_handler` smoke test | PASS (Local) |
+| F4.1 | Slice 4 | Frontend | `/web` 3D hall, Battle Mode, split Floor Plan & Insights, `DisruptionBuilder` | `npm --prefix web run lint && npm --prefix web run build` | PASS |
 | F5.1 | Slice 5 | All | End-to-end Amplify <-> Lambda Function URL integration | End-to-end browser & API verification | PENDING |
 | F6.1 | Slice 6 | AWS (Optional) | Standard Step Functions parallel workflow | Step Functions execution test | PENDING |

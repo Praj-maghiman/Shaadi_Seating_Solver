@@ -54,8 +54,8 @@ flowchart TB
 | **Validator** | `engine/validator.py` | Hard rules H1–H6, `H1_TABLE_TAMPER`, `GUEST_CONSERVATION`, `AUDIT_COMPLETENESS` | **AST-isolated**: zero imports from `solver` or `baseline` |
 | **Aligner** | `engine/hungarian.py` | Pure-Python $O(n^3)$ Kuhn-Munkres bipartite matching for table-label alignment | Leaf module (`typing` only) |
 | **Explainability** | `engine/templates.py`, `engine/changesheet.py` | Deterministic `AuditCard` templates and floor `UsherChangeRow` instructions | Zero LLM prose |
-| **Pipeline** | `engine/pipeline.py` | Single AWS-ready entrypoint `execute_repair_pipeline`, raising `InvalidPlanError` if a `SOLVED` plan fails validation | Invokable via `tools/invoke_local.py` |
-| **Frontend** | `web/src/` | 3D venue rendering, instanced seated crowd (`InstancedSeatedCrowd`), selective LOD (`PremiumGuest`), Battle Mode, 2D `HallGrid` | Consumes `RepairResponse` unchanged |
+| **Pipeline** | `engine/pipeline.py` | Single AWS-ready entrypoint `execute_repair_pipeline`, raising `InvalidPlanError` if a `SOLVED` plan fails validation | Invokable via `tools/invoke_local.py`, `tools/local_server.py`, and `lambda/handler.py` |
+| **Frontend** | `web/src/` | 3D venue (`hall_3d`), Battle Mode (`compare`), dedicated 2D `floor_plan`, dedicated `insights`, `DisruptionBuilder`, instanced crowd, selective LOD | Consumes `RepairResponse` unchanged |
 
 ---
 
@@ -95,6 +95,6 @@ The 3D frontend separates simulation state into two strictly isolated layers:
 
 ---
 
-## 5. Planned AWS Cloud Architecture
+## 5. Local Serverless & Planned AWS Cloud Architecture
 
-The backend engine is pure Python 3.12 stdlib and ready for serverless packaging, while AWS infrastructure deployment is currently **planned / pending** (see [AWS_DEPLOYMENT.md](AWS_DEPLOYMENT.md) for details).
+The backend engine is pure Python 3.12 stdlib with a working Lambda handler ([`lambda/handler.py`](../lambda/handler.py)), SAM template ([`template.yaml`](../template.yaml)), and LocalStack + Finch compose setup ([`docker-compose.localstack.yml`](../docker-compose.localstack.yml)) for local emulation. Live cloud deployment to AWS is pending (see [AWS_DEPLOYMENT.md](AWS_DEPLOYMENT.md) and [LOCAL_SAM_LOCALSTACK.md](LOCAL_SAM_LOCALSTACK.md)).

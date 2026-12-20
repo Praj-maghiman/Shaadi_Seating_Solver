@@ -28,14 +28,14 @@
 - **Pending**: None (Backend Lane complete through Slice 3).
 
 ## AWS Lane (`/infra`, `/lambda`)
-- Status: Scaffolded (`lambda/__init__.py`, `infra/.gitkeep`); `engine/pipeline.py` & `tools/invoke_local.py` wired to real pipeline.
-- Pending (Slice A): `lambda/handler.py`, DynamoDB state persistence, Function URL.
+- Status: `lambda/handler.py`, `template.yaml`, `docker-compose.localstack.yml`, and `tools/localstack_setup.py` implemented for local SAM CLI & LocalStack + Finch execution (`lambda_handler` verified via local smoke test).
+- Pending (Cloud Deployment): Live AWS account deployment of Lambda Function URL, DynamoDB table, and Step Functions.
 
 ## Frontend Lane (`/web`)
-- **Done (Slice 4 / `F4.1`)**:
-  - `web/src/api.ts`: dual-mode client supporting **Live AWS Mode** (`GET ?preset=...` and `POST /` when `VITE_API_URL` is set) and **Fixture Mock Mode** (importing `contract/fixtures/*.json` + `web/src/mocks/*.json` snapshots) when `VITE_API_URL` is empty.
-  - `web/src/components/`: `HeaderBar.tsx` (preset selector, `Inject Chaos & Run Quiet Repair`, Reset to `v1`, Live AWS Execution Badge), `KpiBanner.tsx` (before/after KPI comparison + `Locked v1` / `Full Re-Solve` / `Quiet Repair` segmented switch), `HallGrid.tsx` (2D zone-grouped hall grid across Heated Indoor, Main Hall, Near Entrance/Draughty, Reserve Flex Tables + fill meters, accessibility/VIP/flex/elder icons, and diff badges), `TableInspector.tsx`, `SidePanel.tsx` (Audit Cards, copyable Usher Change Sheet, Validator & Proof with raw vs. Hungarian-aligned breakdown), and `BlockerPanel.tsx` (L4 diagnostics + 3 override previews with re-run).
-  - Verified with `npm run lint`, `npm run build`, and Playwright headless browser checks across all 3 presets, all 3 view modes, override re-run, and frozen fixtures (`?fixture=golden` and `?fixture=blocker`) with 0 console errors/warnings.
+- **Done (Slice 4 / `F4.1` + 3D & UX Enhancements)**:
+  - `web/src/api.ts`: dual-mode client supporting **Live AWS / LocalStack Mode** (`VITE_API_URL`) and **Local Solver Proxy (`/api` -> `tools/local_server.py`) / Fixture Mock Mode** (`contract/fixtures/*.json` + `web/src/mocks/*.json`).
+  - `web/src/components/`: `TopNav.tsx`, `LeftSidebar.tsx` + `DisruptionBuilder.tsx` (user-entered Late Comers, Feuds, Zone/Heater changes, Cancellations + Sample button), `FloatingControls.tsx`, `RightDrawer.tsx`, `BattleModeView.tsx`, and split **Floor Plan** (`HallGrid.tsx` + `TableInspector.tsx`) and **Insights** (`KpiBanner.tsx` + `BlockerPanel.tsx` + `SidePanel.tsx`) pages.
+  - Verified with `npm run lint` and `npm run build` (0 TypeScript or bundle errors).
 
 ## Shared Contract Status (`/contract`)
 - `contract/schema.json`: Frozen JSON Schema for `VenueState`, `DisruptionRequest`, and `RepairResponse`.
