@@ -236,13 +236,13 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full module breakdown
 
 | AWS Service | Responsibility | Implementation Status |
 |---|---|---|
-| **AWS Lambda (Python 3.12)** | Runs `execute_repair_pipeline` & `get_preset` (zero third-party deps) | **Engine Ready / Handler Pending** (`lambda/__init__.py` stub) |
+| **AWS Lambda (Python 3.12)** | Runs `execute_repair_pipeline` & `get_preset` (zero third-party deps) | **Handler Implemented** (`lambda/handler.py` + `template.yaml`) |
 | **AWS Amplify** | Hosts the React + Three.js static SPA (`web/dist/`) | **Frontend Ready / Hosting Pending** (`VITE_API_URL` supported) |
-| **AWS Step Functions** | Orchestrates parallel/staged solver workflows | **Planned** |
-| **Amazon DynamoDB** | Versioned event state persistence (`event_id`, `version`) | **Planned** (`aws_meta.dynamodb_version` in schema) |
+| **AWS Step Functions** | Orchestrates parallel/staged solver workflows | **Planned** (emulated via LocalStack) |
+| **Amazon DynamoDB** | Versioned event state persistence (`event_id`, `version`) | **LocalStack / SAM Ready** (`template.yaml` + `DYNAMODB_TABLE`) |
 | **Amazon CloudWatch** | Execution logging & diagnostics | **Planned** |
 
-> **Honest Status:** When `VITE_API_URL` is unset, the UI runs in **Local Fixture Mode** (`Demo Data` badge). When `VITE_API_URL` is configured, [`web/src/api.ts`](web/src/api.ts) sends live `GET ?preset=...` and `POST /` requests and displays `Connecting...`, `AWS Connected`, or `Connection Failed` without silently falling back to mocks. See [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md).
+> **Honest Status:** When `VITE_API_URL` is unset, [`web/src/api.ts`](web/src/api.ts) proxies `/api` to the local Python solver (`python tools/local_server.py` or `sam local start-api --port 8000`) for user-entered disruptions, falling back to local mock fixtures for unmodified preset samples. When `VITE_API_URL` is configured (AWS Lambda or LocalStack), it sends live `GET ?preset=...` and `POST /` requests and displays `Connecting...`, `AWS Connected`, or `Connection Failed` without silently falling back to mocks. See [`docs/AWS_DEPLOYMENT.md`](docs/AWS_DEPLOYMENT.md) and [`docs/LOCAL_SAM_LOCALSTACK.md`](docs/LOCAL_SAM_LOCALSTACK.md).
 
 ---
 
@@ -291,13 +291,15 @@ The 3D venue in `web/src/scene/` visualizes backend `VenueState` and `RepairResp
 ```text
 Shaadi_Seating_Solver/
 ├── contract/                 # Frozen JSON Schema (schema.json) & 4 golden fixtures
-├── docs/                     # Architecture, algorithms, benchmarks, AWS docs & screenshots
+├── docs/                     # Architecture, algorithms, benchmarks, AWS & local SAM/LocalStack docs
 ├── engine/                   # Pure Python stdlib solver, baseline, validator, Hungarian, pipeline
 ├── infra/                    # AWS infrastructure placeholder (pending deployment)
-├── lambda/                   # AWS Lambda package stub (pending handler.py)
+├── lambda/                   # AWS Lambda handler (handler.py) for SAM & LocalStack
 ├── tests/                    # 26 unit & benchmark tests + benchmark_results.json
-├── tools/                    # gate.py, check_contract.py, invoke_local.py
-└── web/                      # React 19 + TypeScript + Three.js interactive 3D simulator
+├── tools/                    # gate.py, check_contract.py, invoke_local.py, local_server.py, localstack_setup.py
+├── web/                      # React 19 + TypeScript + Three.js interactive 3D simulator
+├── docker-compose.localstack.yml  # LocalStack (Finch / Docker) setup for local AWS emulation
+└── template.yaml             # AWS SAM template for Lambda + API Gateway + DynamoDB
 ```
 
 ---
@@ -319,16 +321,23 @@ cd Shaadi_Seating_Solver
 # 2. Verify backend contract, AST isolation & 26/26 unit tests
 python tools/gate.py
 
-# 3. Install frontend dependencies & start the 3D simulator
+# 3. Install frontend dependencies (first time only)
 npm --prefix web ci
+
+# 4. Start the local Python solver API (for custom user-entered disruptions)
+python tools/local_server.py
+
+# 5. In a second terminal, start the 3D simulator
 npm --prefix web run dev
 ```
 
+*(Alternatively, run the backend via **AWS SAM CLI** or **LocalStack + Finch** — see [`docs/LOCAL_SAM_LOCALSTACK.md`](docs/LOCAL_SAM_LOCALSTACK.md).)*
+
 Open **http://localhost:5173/** in your browser:
-1. Select a preset (**400-Guest NRI Ballroom**, **240-Guest Destination**, or **Warm-Zone Overload**).
-2. Click **Run Quiet Repair** to watch targeted guest relocations in 3D.
-3. Click **Compare** to launch **Algorithm Battle Mode**.
-4. Inspect **Audit**, **Usher**, and **Proof** tabs in the right drawer.
+1. Select a venue preset (**400-Guest NRI Ballroom**, **240-Guest Destination**, or **Warm-Zone Overload**).
+2. In **Occurring Changes**, enter late comers, feuds/exclusions, zone/heater failures, or cancellations (or click **Sample** to load the preset's built-in scenario).
+3. Click **Run Quiet Repair** to watch targeted guest relocations in 3D, or **Compare** to launch **Algorithm Battle Mode**.
+4. Use the **Floor Plan** tab for the 2D table map & inspector, and the **Insights** tab for KPIs, blocker overrides, audit cards, usher sheet, and validation proof.
 
 <details>
 <summary><strong>Supported URL Query Parameters & Live AWS Mode</strong></summary>

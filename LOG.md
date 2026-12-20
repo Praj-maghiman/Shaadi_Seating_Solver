@@ -74,3 +74,16 @@
   - `PYTHONHASHSEED=0..3` subprocess check: `PASS` (all 4 hash seeds byte-for-byte identical, `len=360125`).
   - `python -m tests.test_bench --report`: `6/6` valid across `nri_ballroom_400` and `destination_240` (seeds `42, 101, 202`), including `naive_manual_repair` validation columns.
   - `cd web && npm run lint && npm run build`: exit code `0`.
+
+
+## Session 7 — User Disruption Builder, Split Floor Plan / Insights Views, UI Polish & Local SAM / LocalStack Support (2026-12-20)
+- **Status**: `PASS` (`GATE_EXIT=0`, `web` lint & build exit `0`, pushed to `origin/main` at `3ec58eb`)
+- **Summary**:
+  1. **User-Driven Disruption Entry (`tools/local_server.py`, `web/src/components/DisruptionBuilder.tsx`, `web/src/components/layout/LeftSidebar.tsx`, `web/src/api.ts`, `web/vite.config.ts`)**: Added a zero-dependency local Python HTTP server (`tools/local_server.py`) and Vite `/api` proxy so users enter occurring changes directly in the UI (**Late Comers** `ADD_HOUSEHOLD`, **Feud/Separation** `ADD_EXCLUSION`, **Zone/Heater Change** `DOWNGRADE_TABLE_ZONE`, and **Cancellation** `CANCEL_HOUSEHOLD`) or optionally click **Sample** to load the preset example. Presets start with an empty disruption list (`startEmpty = true`), and `Run Quiet Repair` is disabled until at least one change is queued.
+  2. **Split Floor Plan & Insights Pages (`web/src/App.tsx`)**: Separated the `floor_plan` and `insights` tabs so **Floor Plan** shows only the 2D `HallGrid`, view-mode switcher, and `TableInspector`, while **Insights** shows only `KpiBanner`, `BlockerPanel` (when `UNSOLVABLE`), and `SidePanel` (`Who Moved & Why`, `Usher Change Sheet`, `Validator & Proof`).
+  3. **UI Overlap & Theme Polish (`web/src/components/controls/FloatingControls.tsx`, `web/src/components/layout/TopNav.tsx`, `web/src/App.tsx`)**: Prevented the top lens bar from overlapping the collapsed `Scenarios` button (`pl-28`), added responsive wrapping on floating playback/lens bars and `TopNav` controls, and harmonized `Floor Plan` / `Insights` styling with the `#FFF9F2` / `#F6EBDD` / `#C8A45C` / `#780C28` theme.
+  4. **Local AWS SAM CLI, LocalStack & Finch Support (`lambda/handler.py`, `template.yaml`, `docker-compose.localstack.yml`, `tools/localstack_setup.py`, `docs/LOCAL_SAM_LOCALSTACK.md`)**: Implemented `lambda_handler` (`GET`, `POST`, `OPTIONS`, optional DynamoDB persistence), added SAM template (`ShaadiSeatingFunction` + `ShaadiEventsTable`), LocalStack compose file for Finch/Docker, and deployment helper script.
+- **Verification**:
+  - `python tools/gate.py`: `PASS` (4/4 contract fixtures, AST validator isolation, 26/26 unit tests).
+  - `npm --prefix web run lint && npm --prefix web run build`: exit code `0` (`tsc --noEmit`, `vite build`).
+  - `tools/local_server.py` & `lambda/handler.py` smoke tests: `GET` `200`, `POST` `200 SOLVED` (`moved_guests: 6`), empty `disruptions: []` `400`.
