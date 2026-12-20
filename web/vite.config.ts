@@ -12,6 +12,13 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api/, ''),
+      },
+    },
     fs: {
       // Allow importing frozen contract/fixtures/*.json from parent repo directory
       allow: [path.resolve(__dirname, '..')],

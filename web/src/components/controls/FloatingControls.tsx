@@ -19,6 +19,7 @@ interface FloatingControlsProps {
   playbackSpeed: number;
   uiTimeSec: number;
   plan: SimulationPlan | null;
+  leftSidebarOpen?: boolean;
   onChangeZoneLens: (lens: ZoneLensMode) => void;
   onChangeCameraMode: (mode: CameraMode) => void;
   onSkipCinematic: () => void;
@@ -62,6 +63,7 @@ export function FloatingControls({
   playbackSpeed,
   uiTimeSec,
   plan,
+  leftSidebarOpen = true,
   onChangeZoneLens,
   onChangeCameraMode,
   onSkipCinematic,
@@ -88,9 +90,13 @@ export function FloatingControls({
 
   return (
     <>
-      {/* Top Floating Zone Lens Pill */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
-        <div className="bg-[#FFF9F2]/95 backdrop-blur-sm border border-[#C8A45C]/55 rounded-full p-1 shadow-md flex items-center gap-0.5">
+      {/* Top Floating Zone Lens Pill (respects collapsed Scenarios button on left) */}
+      <div
+        className={`pointer-events-none absolute top-3 inset-x-3 z-20 flex flex-wrap items-center justify-center gap-2 ${
+          leftSidebarOpen ? '' : 'pl-28'
+        }`}
+      >
+        <div className="pointer-events-auto bg-[#FFF9F2]/95 backdrop-blur-sm border border-[#C8A45C]/55 rounded-full p-1 shadow-md flex flex-wrap items-center justify-center gap-0.5 max-w-full">
           {LENS_OPTIONS.map((l) => {
             const active = zoneLens === l.id;
             return (
@@ -98,7 +104,7 @@ export function FloatingControls({
                 key={l.id}
                 type="button"
                 onClick={() => onChangeZoneLens(l.id)}
-                className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition cursor-pointer ${
                   active
                     ? 'bg-[#780C28] text-[#FFF9F2] shadow-xs'
                     : 'text-[#301D21]/80 hover:text-[#780C28] hover:bg-[#F6EBDD]'
@@ -114,7 +120,7 @@ export function FloatingControls({
           <button
             type="button"
             onClick={onSkipCinematic}
-            className="px-3 py-1.5 rounded-full bg-[#301D21]/90 text-[#FFF9F2] border border-[#C8A45C] text-[11px] font-semibold shadow-md flex items-center gap-1 hover:bg-[#520B20] cursor-pointer"
+            className="pointer-events-auto px-3 py-1.5 rounded-full bg-[#301D21]/90 text-[#FFF9F2] border border-[#C8A45C] text-[11px] font-semibold whitespace-nowrap shadow-md flex items-center gap-1 hover:bg-[#520B20] cursor-pointer"
           >
             <SkipForward className="w-3 h-3" />
             <span>Skip Intro</span>
@@ -123,7 +129,7 @@ export function FloatingControls({
           <button
             type="button"
             onClick={() => onChangeCameraMode('cinematic')}
-            className="px-3 py-1.5 rounded-full bg-[#FFF9F2]/95 text-[#780C28] border border-[#C8A45C]/70 text-[11px] font-semibold shadow-md hover:bg-[#F6EBDD] cursor-pointer"
+            className="pointer-events-auto px-3 py-1.5 rounded-full bg-[#FFF9F2]/95 text-[#780C28] border border-[#C8A45C]/70 text-[11px] font-semibold whitespace-nowrap shadow-md hover:bg-[#F6EBDD] cursor-pointer"
           >
             Cinematic Tour
           </button>
@@ -131,7 +137,8 @@ export function FloatingControls({
       </div>
 
       {/* Bottom Floating Playback & Camera Bar */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 bg-[#FFF9F2]/95 backdrop-blur-sm border border-[#C8A45C]/65 rounded-2xl shadow-lg px-3.5 py-2 flex items-center gap-3 max-w-[95%]">
+      <div className="pointer-events-none absolute bottom-3 inset-x-3 z-20 flex justify-center">
+        <div className="pointer-events-auto bg-[#FFF9F2]/95 backdrop-blur-sm border border-[#C8A45C]/65 rounded-2xl shadow-lg px-3 py-2 flex flex-wrap items-center justify-center gap-2.5 max-w-full">
         <button
           type="button"
           onClick={onTogglePlay}
@@ -173,7 +180,7 @@ export function FloatingControls({
         </button>
 
         {/* Timeline Scrubber */}
-        <div className="flex items-center gap-2 min-w-[160px] sm:min-w-[210px]">
+        <div className="flex items-center gap-2 min-w-[110px] sm:min-w-[170px]">
           <input
             aria-label="Simulation Timeline"
             type="range"
@@ -224,10 +231,11 @@ export function FloatingControls({
           type="button"
           onClick={onToggleFullscreen}
           title="Fullscreen"
-          className="w-7 h-7 rounded-lg bg-[#F6EBDD] text-[#301D21] hover:text-[#780C28] flex items-center justify-center cursor-pointer"
+          className="w-7 h-7 rounded-lg bg-[#F6EBDD] text-[#301D21] hover:text-[#780C28] flex items-center justify-center cursor-pointer shrink-0"
         >
           <Maximize2 className="w-3.5 h-3.5" />
         </button>
+        </div>
       </div>
     </>
   );

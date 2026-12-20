@@ -65,6 +65,7 @@ interface SimulationStore {
 
   setAppTab: (tab: AppTab) => void;
   setViewMode: (mode: ViewMode) => void;
+  setDisruptionRequest: (req: DisruptionRequest) => void;
   setCameraMode: (mode: CameraMode) => void;
   setZoneLens: (lens: ZoneLensMode) => void;
   setQualityPreset: (q: QualityPreset) => void;
@@ -145,6 +146,7 @@ export const useSimulationStore = create<SimulationStore>((set) => ({
 
   setAppTab: (appTab) => set({ appTab }),
   setViewMode: (viewMode) => set({ viewMode }),
+  setDisruptionRequest: (disruptionRequest) => set({ disruptionRequest }),
   setCameraMode: (cameraMode) => set({ cameraMode, cinematicActive: cameraMode === 'cinematic' }),
   setZoneLens: (zoneLens) => set({ zoneLens }),
   setQualityPreset: (qualityPreset) => set({ qualityPreset }),

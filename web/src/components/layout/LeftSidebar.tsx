@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { PRESET_OPTIONS } from '../../api';
 import type {
+  Disruption,
   DisruptionRequest,
   PresetId,
   RepairResponse,
@@ -20,17 +21,21 @@ import type {
   ViewMode,
 } from '../../types';
 import { computeTableMetricsMap } from '../../utils/metrics';
+import { DisruptionBuilder } from '../DisruptionBuilder';
 
 interface LeftSidebarProps {
   isOpen: boolean;
   selectedPreset: PresetId;
   v1State: VenueState | null;
   disruptionRequest: DisruptionRequest | null;
+  sampleDisruptions?: Disruption[];
+  sampleLabel?: string;
   repairResponse: RepairResponse | null;
   viewMode: ViewMode;
   isLoading: boolean;
   onToggleOpen: () => void;
   onSelectPreset: (preset: PresetId) => void;
+  onChangeDisruptionRequest: (next: DisruptionRequest) => void;
   onRunQuietRepair: () => void;
   onOpenCompare: () => void;
   onReset: () => void;
@@ -42,11 +47,14 @@ export function LeftSidebar({
   selectedPreset,
   v1State,
   disruptionRequest,
+  sampleDisruptions,
+  sampleLabel,
   repairResponse,
   viewMode,
   isLoading,
   onToggleOpen,
   onSelectPreset,
+  onChangeDisruptionRequest,
   onRunQuietRepair,
   onOpenCompare,
   onReset,
@@ -156,36 +164,15 @@ export function LeftSidebar({
           </div>
         </div>
 
-        {/* Disruption Summary */}
-        {disruptionRequest && (
-          <div className="rounded-xl bg-[#F6EBDD]/80 border border-[#C8A45C]/45 p-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#780C28] mb-1">
-              Incoming Disruption
-            </div>
-            <p className="text-xs font-medium text-[#301D21] leading-snug">
-              {disruptionRequest.scenario_label}
-            </p>
-            <div className="mt-2 space-y-1">
-              {disruptionRequest.disruptions.map((d, i) => {
-                const label =
-                  d.type === 'DOWNGRADE_TABLE_ZONE'
-                    ? `Heater unavailable at ${d.table_id}`
-                    : d.type === 'ADD_HOUSEHOLD'
-                      ? `Late RSVP: ${d.household.name} (+${Object.keys(d.guests).length})`
-                      : d.type === 'ADD_EXCLUSION'
-                        ? `Separation: ${d.exclusion.label}`
-                        : `Cancelled: ${d.household_id}`;
-                return (
-                  <div
-                    key={i}
-                    className="px-2 py-1 rounded-md bg-[#FFF9F2] border border-[#C8A45C]/45 text-[11px] font-medium text-[#520B20]"
-                  >
-                    {label}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+        {/* User Disruption Builder */}
+        {v1State && disruptionRequest && (
+          <DisruptionBuilder
+            v1State={v1State}
+            disruptionRequest={disruptionRequest}
+            sampleDisruptions={sampleDisruptions}
+            sampleLabel={sampleLabel}
+            onChangeDisruptionRequest={onChangeDisruptionRequest}
+          />
         )}
 
         {/* Four Seating Sections */}
@@ -265,7 +252,7 @@ export function LeftSidebar({
       <div className="p-3.5 border-t border-[#C8A45C]/35 bg-[#F6EBDD]/50 space-y-2">
         <button
           type="button"
-          disabled={isLoading}
+          disabled={isLoading || !disruptionRequest || disruptionRequest.disruptions.length === 0}
           onClick={onRunQuietRepair}
           className="w-full py-2.5 px-3 rounded-xl bg-[#780C28] hover:bg-[#520B20] disabled:opacity-50 text-[#FFF9F2] border border-[#C8A45C] text-xs font-semibold shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
         >

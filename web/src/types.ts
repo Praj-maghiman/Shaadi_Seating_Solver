@@ -208,6 +208,8 @@ export interface PresetBundle {
   preset: PresetId;
   v1_state: VenueState;
   disruption_request: DisruptionRequest;
+  sample_disruptions?: Disruption[];
+  sample_label?: string;
 }
 
 export type AppTab = 'hall_3d' | 'compare' | 'floor_plan' | 'insights';

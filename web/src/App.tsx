@@ -1,6 +1,7 @@
 import { Component, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { weddingAudio } from './audio/WeddingAudioEngine';
 import { GOLDEN_FIXTURES, fetchPreset, isLiveAwsMode, runRepair } from './api';
+import { BlockerPanel } from './components/BlockerPanel';
 import { BattleModeView } from './components/comparison/BattleModeView';
 import { FloatingControls } from './components/controls/FloatingControls';
 import { CharacterShowcase } from './components/dev/CharacterShowcase';
@@ -18,7 +19,7 @@ import { WeddingScene } from './scene/WeddingScene';
 import { buildSimulationPlan } from './simulation/simulationAdapter';
 import { computeVenueLayout } from './simulation/venueLayout';
 import { simClock, useSimulationStore } from './stores/simulationStore';
-import type { Overrides, PresetId } from './types';
+import type { Disruption, Overrides, PresetId } from './types';
 import { computeProofSummary, computeTableDiffs, computeTableMetricsMap, computeV1Kpis } from './utils/metrics';
 
 class WebGLErrorBoundary extends Component<
@@ -74,6 +75,8 @@ export function App() {
   const [showPerf] = useState(() => getQueryParam('perf') === '1');
   const [perfSnap, setPerfSnap] = useState<PerfSnapshot | null>(null);
   const [loadingStage, setLoadingStage] = useState('Preparing wedding venue...');
+  const [sampleDisruptions, setSampleDisruptions] = useState<Disruption[]>([]);
+  const [sampleLabel, setSampleLabel] = useState<string | undefined>(undefined);
   const requestSeqRef = useRef(0);
 
   const loadPreset = useCallback(async (presetId: PresetId) => {
@@ -82,8 +85,11 @@ export function App() {
     setLoadingStage('Loading seating arrangement...');
 
     try {
-      const bundle = await fetchPreset(presetId);
+      const bundle = await fetchPreset(presetId, true);
       if (seq !== requestSeqRef.current) return;
+
+      setSampleDisruptions(bundle.sample_disruptions ?? []);
+      setSampleLabel(bundle.sample_label);
 
       setLoadingStage('Generating 3D wedding hall...');
       const layout = computeVenueLayout(bundle.v1_state);
@@ -403,11 +409,14 @@ export function App() {
             selectedPreset={store.selectedPreset}
             v1State={store.v1State}
             disruptionRequest={store.disruptionRequest}
+            sampleDisruptions={sampleDisruptions}
+            sampleLabel={sampleLabel}
             repairResponse={store.repairResponse}
             viewMode={store.viewMode}
             isLoading={store.isLoading}
             onToggleOpen={() => store.setLeftSidebarOpen(!store.leftSidebarOpen)}
             onSelectPreset={(p) => void loadPreset(p)}
+            onChangeDisruptionRequest={store.setDisruptionRequest}
             onRunQuietRepair={() => void executeRepair(store.activeOverrides)}
             onOpenCompare={() => store.setAppTab('compare')}
             onReset={handleResetToV1}
@@ -473,6 +482,7 @@ export function App() {
               playbackSpeed={store.playbackSpeed}
               uiTimeSec={store.uiTimeSec}
               plan={store.quietPlan}
+              leftSidebarOpen={store.leftSidebarOpen}
               onChangeZoneLens={store.setZoneLens}
               onChangeCameraMode={store.setCameraMode}
               onSkipCinematic={() => store.setCinematicActive(false)}
@@ -537,8 +547,112 @@ export function App() {
             </div>
           )}
 
-        {/* 2D FLOOR PLAN & INSIGHTS FALLBACK */}
-        {(store.appTab === 'floor_plan' || store.appTab === 'insights') && fallback2D}
+        {/* DEDICATED 2D FLOOR PLAN PAGE (Floor Grid & Table Inspector only) */}
+        {store.appTab === 'floor_plan' && store.v1State && active2DState && (
+          <div className="flex-1 overflow-auto bg-[#F6EBDD]/40 p-4 space-y-4">
+            <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3 bg-[#FFF9F2] border border-[#C8A45C]/45 rounded-2xl px-4 py-3 shadow-xs">
+              <div>
+                <h2 className="font-serif-display text-xl font-bold text-[#780C28]">
+                  2D Banquet Floor Plan
+                </h2>
+                <p className="text-xs text-[#301D21]/70">
+                  Interactive table-by-table seating map across all four venue zones. Click any table to inspect guests.
+                </p>
+              </div>
+              {store.repairResponse && (
+                <div className="flex items-center gap-1 bg-[#F6EBDD] p-1 rounded-xl border border-[#C8A45C]/40 text-xs font-semibold">
+                  {(
+                    [
+                      { id: 'v1' as const, label: 'v1 Locked' },
+                      {
+                        id: 'quiet_repair' as const,
+                        label: 'Quiet Repair',
+                        disabled:
+                          store.repairResponse.status !== 'SOLVED' ||
+                          !store.repairResponse.quiet_repair.state,
+                      },
+                      {
+                        id: 'baseline' as const,
+                        label: 'Full Re-Solve',
+                        disabled: !store.repairResponse.full_resolve_baseline?.state,
+                      },
+                    ]
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={opt.disabled}
+                      onClick={() => store.setViewMode(opt.id)}
+                      className={`px-3 py-1 rounded-lg transition cursor-pointer disabled:opacity-40 ${
+                        store.viewMode === opt.id
+                          ? 'bg-[#780C28] text-[#FFF9F2]'
+                          : 'text-[#301D21]/80 hover:bg-[#FFF9F2]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="max-w-[1600px] mx-auto grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+              <div className={store.selectedTableId ? 'xl:col-span-8' : 'xl:col-span-12'}>
+                <HallGrid
+                  tables={active2DState.tables}
+                  metricsMap={metrics2D}
+                  diffsMap={diffs2D}
+                  viewMode={store.viewMode}
+                  selectedTableId={store.selectedTableId}
+                  onSelectTable={(tid) => store.selectTable(tid)}
+                />
+              </div>
+              {store.selectedTableId && metrics2D[store.selectedTableId] && (
+                <div className="xl:col-span-4">
+                  <TableInspector
+                    metrics={metrics2D[store.selectedTableId]}
+                    diff={diffs2D[store.selectedTableId]}
+                    viewMode={store.viewMode}
+                    onClose={() => store.selectTable(null)}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* DEDICATED INSIGHTS PAGE (KPIs, Blocker Diagnostics, Audit Trail, Usher Sheet, Proof only) */}
+        {store.appTab === 'insights' && store.v1State && store.disruptionRequest && v1Kpis && (
+          <div className="flex-1 overflow-auto bg-[#F6EBDD]/40 py-4 space-y-4">
+            <KpiBanner
+              v1Kpis={v1Kpis}
+              disruptionRequest={store.disruptionRequest}
+              repairResponse={store.repairResponse}
+              proof={proof2D}
+              viewMode={store.viewMode}
+              onChangeViewMode={(m) => store.setViewMode(m)}
+            />
+            {store.repairResponse?.status === 'UNSOLVABLE' &&
+              store.repairResponse.quiet_repair.blocker_diagnostics && (
+                <BlockerPanel
+                  diagnostics={store.repairResponse.quiet_repair.blocker_diagnostics}
+                  activeOverrides={store.activeOverrides}
+                  isLoading={store.isLoading}
+                  onApplyOverride={(key) => {
+                    const next: Overrides = { ...store.activeOverrides, [key]: true };
+                    void executeRepair(next);
+                  }}
+                />
+              )}
+            <div className="max-w-[1880px] mx-auto px-4">
+              <SidePanel
+                disruptionRequest={store.disruptionRequest}
+                repairResponse={store.repairResponse}
+                proof={proof2D}
+              />
+            </div>
+          </div>
+        )}
 
         {/* RIGHT CONTEXTUAL DRAWER */}
         {store.appTab === 'hall_3d' && store.v1State && (

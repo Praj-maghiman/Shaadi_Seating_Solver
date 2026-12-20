@@ -1,0 +1,63 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Shaadi Seating Solver - Local SAM & LocalStack Backend
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        DYNAMODB_TABLE: !Ref ShaadiEventsTable
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,OPTIONS'"
+      AllowHeaders: "'Content-Type,Accept'"
+      AllowOrigin: "'*'"
+
+Resources:
+  ShaadiEventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: shaadi-seating-events
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: event_id
+          AttributeType: S
+        - AttributeName: version
+          AttributeType: N
+      KeySchema:
+        - AttributeName: event_id
+          KeyType: HASH
+        - AttributeName: version
+          KeyType: RANGE
+
+  ShaadiSeatingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: shaadi-seating-solver
+      CodeUri: .
+      Handler: lambda.handler.lambda_handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ShaadiEventsTable
+      Events:
+        GetPreset:
+          Type: Api
+          Properties:
+            Path: /
+            Method: get
+        RunRepair:
+          Type: Api
+          Properties:
+            Path: /
+            Method: post
+
+Outputs:
+  ApiUrl:
+    Description: Local SAM / API Gateway endpoint URL
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+  DynamoTableName:
+    Description: DynamoDB table name
+    Value: !Ref ShaadiEventsTable

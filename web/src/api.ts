@@ -81,21 +81,38 @@ async function loadUnsolvableSolvedMock(): Promise<MockOverrideFile> {
   return (await import('./mocks/unsolvable_overload_solved.json')).default as MockOverrideFile;
 }
 
-function normalizePresetPayload(presetId: PresetId, raw: unknown): PresetBundle {
+function normalizePresetPayload(
+  presetId: PresetId,
+  raw: unknown,
+  startEmpty: boolean,
+): PresetBundle {
   const obj = raw as Record<string, unknown>;
   const v1 = (obj.v1_state ?? obj.venue_state ?? obj.state) as VenueState | undefined;
   const req = (obj.disruption_request ?? obj.request) as DisruptionRequest | undefined;
   if (!v1 || !req) {
     throw new Error(`Invalid preset payload received for ${presetId}`);
   }
+  const sampleDisruptions = req.disruptions ?? [];
+  const sampleLabel = req.scenario_label;
   return {
     preset: presetId,
     v1_state: v1,
-    disruption_request: req,
+    disruption_request: startEmpty
+      ? {
+          ...req,
+          scenario_label: 'Custom User Disruptions',
+          disruptions: [],
+        }
+      : req,
+    sample_disruptions: sampleDisruptions,
+    sample_label: sampleLabel,
   };
 }
 
-export async function fetchPreset(presetId: PresetId): Promise<PresetBundle> {
+export async function fetchPreset(
+  presetId: PresetId,
+  startEmpty = true,
+): Promise<PresetBundle> {
   if (isLiveAwsMode()) {
     const url = `${API_URL}?preset=${encodeURIComponent(presetId)}`;
     const res = await fetch(url, {
@@ -107,15 +124,25 @@ export async function fetchPreset(presetId: PresetId): Promise<PresetBundle> {
       throw new Error(`AWS preset fetch failed (${res.status}): ${text || res.statusText}`);
     }
     const data = await res.json();
-    return normalizePresetPayload(presetId, data);
+    return normalizePresetPayload(presetId, data, startEmpty);
+  }
+
+  // Try local Python server via Vite /api proxy first
+  try {
+    const res = await fetch(`/api?preset=${encodeURIComponent(presetId)}`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return normalizePresetPayload(presetId, data, startEmpty);
+    }
+  } catch {
+    // Fall back to static mock JSON if local_server.py is not running
   }
 
   const mock = await loadMockPreset(presetId);
-  return {
-    preset: presetId,
-    v1_state: mock.v1_state,
-    disruption_request: mock.disruption_request,
-  };
+  return normalizePresetPayload(presetId, mock, startEmpty);
 }
 
 export async function runRepair(
@@ -129,6 +156,12 @@ export async function runRepair(
     ...disruptionRequest,
     overrides: effectiveOverrides,
   };
+
+  if (!effectiveRequest.disruptions || effectiveRequest.disruptions.length === 0) {
+    throw new Error(
+      'Please enter at least one occurring change (late RSVP, feud/exclusion, heater/zone change, or cancellation) before running Quiet Repair.',
+    );
+  }
 
   if (isLiveAwsMode()) {
     const res = await fetch(API_URL, {
@@ -152,7 +185,37 @@ export async function runRepair(
     return (await res.json()) as RepairResponse;
   }
 
-  // Fixture Mock Mode: handle golden contract fixtures directly if selected
+  // Try local Python Quiet-Repair server (/api -> http://127.0.0.1:8000)
+  try {
+    const res = await fetch('/api', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        event_id: v1State.event_id,
+        base_version: v1State.version,
+        v1_state: v1State,
+        disruption_request: effectiveRequest,
+        overrides: effectiveOverrides,
+      }),
+    });
+    if (res.ok) {
+      return (await res.json()) as RepairResponse;
+    }
+    if (res.status >= 400 && res.status < 500) {
+      const errJson = (await res.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(errJson?.error || `Solver rejected request (${res.status})`);
+    }
+  } catch (err) {
+    // Re-throw explicit 4xx validation/solver errors from local_server.py
+    if (err instanceof Error && !err.message.includes('Failed to fetch')) {
+      throw err;
+    }
+  }
+
+  // Fallback to static mocks only when the request matches an unmodified preset/golden fixture
   if (v1State.event_id === GOLDEN_FIXTURES.venueV1.event_id) {
     const hasDowngrade = effectiveRequest.disruptions.some(
       (d) => d.type === 'DOWNGRADE_TABLE_ZONE',
@@ -183,6 +246,17 @@ export async function runRepair(
         ? 'unsolvable_overload'
         : 'nri_ballroom_400');
 
+  const mock = await loadMockPreset(inferredPreset);
+  const matchesPresetSample =
+    JSON.stringify(effectiveRequest.disruptions) ===
+    JSON.stringify(mock.disruption_request.disruptions);
+
+  if (!matchesPresetSample) {
+    throw new Error(
+      'Local Python solver server is not running. Start it in a terminal with: python tools/local_server.py',
+    );
+  }
+
   if (inferredPreset === 'unsolvable_overload' && effectiveOverrides.allow_main_hall_elder) {
     const solved = await loadUnsolvableSolvedMock();
     return {
@@ -194,7 +268,6 @@ export async function runRepair(
     };
   }
 
-  const mock = await loadMockPreset(inferredPreset);
   return {
     ...mock.response,
     aws_meta: {

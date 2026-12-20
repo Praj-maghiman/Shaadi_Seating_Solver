@@ -129,7 +129,7 @@ export function TopNav({
       </div>
 
       {/* Center: Primary Navigation Tabs */}
-      <nav className="flex items-center bg-[#F6EBDD] p-1 rounded-xl border border-[#C8A45C]/35">
+      <nav className="flex items-center bg-[#F6EBDD] p-1 rounded-xl border border-[#C8A45C]/35 shrink-0">
         {(
           [
             { id: 'hall_3d', label: '3D Hall', icon: Sparkles },
@@ -144,13 +144,13 @@ export function TopNav({
               key={id}
               type="button"
               onClick={() => onSelectTab(id)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                 active
                   ? 'bg-[#780C28] text-[#FFF9F2] shadow-sm'
                   : 'text-[#301D21]/80 hover:text-[#780C28] hover:bg-[#FFF9F2]/60'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-3.5 h-3.5 shrink-0" />
               <span>{label}</span>
             </button>
           );
@@ -158,12 +158,12 @@ export function TopNav({
       </nav>
 
       {/* Right: Preset, Zones, Honest Execution Status, Reset, Quality, Fullscreen */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 shrink-0">
         <select
           aria-label="Venue Preset"
           value={selectedPreset}
           onChange={(e) => onSelectPreset(e.target.value as PresetId)}
-          className="h-8 px-2.5 rounded-lg bg-[#F6EBDD] border border-[#C8A45C]/50 text-xs font-medium text-[#301D21] focus:outline-none focus:border-[#780C28] cursor-pointer hidden lg:block"
+          className="h-8 px-2.5 rounded-lg bg-[#F6EBDD] border border-[#C8A45C]/50 text-xs font-medium text-[#301D21] focus:outline-none focus:border-[#780C28] cursor-pointer hidden xl:block"
         >
           {PRESET_OPTIONS.map((p) => (
             <option key={p.id} value={p.id}>
