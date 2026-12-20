@@ -80,7 +80,7 @@ export function BlockerPanel({
         </div>
 
         {/* 3 Override Preview Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {diagnostics.override_previews.map((preview) => {
             const feasible = preview.predicted_status === 'SOLVED';
             const alreadyActive = activeOverrides[preview.override_key];

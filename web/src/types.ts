@@ -209,3 +209,39 @@ export interface PresetBundle {
   v1_state: VenueState;
   disruption_request: DisruptionRequest;
 }
+
+export type AppTab = 'hall_3d' | 'compare' | 'floor_plan' | 'insights';
+
+export type CameraMode =
+  | 'isometric'
+  | 'top_down'
+  | 'cinematic'
+  | 'wedding_moments'
+  | 'wedding_entrance'
+  | 'stage_camera'
+  | 'bride_groom'
+  | 'photographer_view'
+  | 'guest_eye_level'
+  | 'table_inspect'
+  | 'guest_follow'
+  | 'zone_heated'
+  | 'zone_main'
+  | 'zone_entrance'
+  | 'zone_reserve';
+
+export type ZoneLensMode =
+  | 'natural'
+  | 'temperature'
+  | 'accessibility'
+  | 'constraint'
+  | 'movement'
+  | 'capacity';
+
+export type QualityPreset = 'auto' | 'high' | 'balanced' | 'performance';
+
+export type CharacterQuality = 'auto' | 'enhanced' | 'standard';
+
+export type ConnectionStatus = 'demo' | 'connecting' | 'connected' | 'failed';
+
+export type RightPanelTab = 'inspector' | 'audit' | 'usher' | 'proof';
+
